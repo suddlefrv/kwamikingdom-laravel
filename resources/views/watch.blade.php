@@ -230,6 +230,9 @@
             z-index: 2;
         }
         .kk-player-shell .video-js .vjs-text-track-display > div {
+            background: transparent !important;
+        }
+        .kk-player-shell .video-js .vjs-text-track-display > div > div {
             color: #fff !important;
             background: rgba(5, 7, 14, .86) !important;
             box-shadow: 0 2px 14px rgba(0, 0, 0, .5);
