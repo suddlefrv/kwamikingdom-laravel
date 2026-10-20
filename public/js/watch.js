@@ -171,7 +171,15 @@
             for (var index = 0; index < tracks.length; index += 1) {
                 if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
                     debugSubtitles('Hiding initial track', subtitleTrackInfo(tracks[index]));
-                    tracks[index].mode = 'hidden';
+                    tracks[index].mode = 'showing';
+                    (function (track) {
+                        window.setTimeout(function () {
+                            if (track.mode === 'showing') {
+                                track.mode = 'hidden';
+                                debugSubtitles('Track hidden after cue preload', subtitleTrackInfo(track));
+                            }
+                        }, 250);
+                    }(tracks[index]));
                 }
             }
             debugAllSubtitleTracks('After initial subtitle hide');
@@ -187,8 +195,16 @@
                 track.addEventListener('cuechange', function () {
                     debugSubtitles('Track cuechange event', subtitleTrackInfo(track));
                 });
-                track.mode = 'hidden';
-                debugSubtitles('Track hidden after add', subtitleTrackInfo(track));
+                track.mode = 'showing';
+                (function (addedTrack) {
+                    window.setTimeout(function () {
+                        if (addedTrack.mode === 'showing') {
+                            addedTrack.mode = 'hidden';
+                            debugSubtitles('Track hidden after cue preload', subtitleTrackInfo(addedTrack));
+                        }
+                    }, 250);
+                }(track));
+                debugSubtitles('Track showing for cue preload', subtitleTrackInfo(track));
             }
         });
         player.textTracks().addEventListener('change', function () {
