@@ -1,0 +1,29 @@
+{
+  "tr": [
+    {
+      "index": "anasayfa",
+      "season": "sezon",
+      "watch": "izle",
+      "credits": "krediler",
+      "live": "canli",
+      "account": "hesabim",
+      "watch/special": "izle/ozel",
+      "clip/watch": "izle/klip",
+      "clips": "klipler"
+    }
+  ],
+  "en": [
+    {
+      "index": "index",
+      "season": "season",
+      "watch": "watch",
+      "credits": "credits",
+      "live": "live",
+      "account": "account",
+      "watch/special": "watch/special",
+      "clip/watch": "watch/short",
+      "clips": "shorts"
+    }
+  ]
+}
+

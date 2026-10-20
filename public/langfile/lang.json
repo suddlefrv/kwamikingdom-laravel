@@ -1,0 +1,248 @@
+{
+  "tr": [
+    {
+      "pagetitle": {
+        "home": "Mucize Uğur Böceği ile Kara Kedi Bölümleri",
+        "account": "Hesabım",
+        "login": "Giriş Yap",
+        "privacy": "Gizlilik Sözleşmesi",
+        "register": "Kayıt Ol",
+        "404": "404",
+        "credits": "Krediler"
+      },
+      "other": {
+      	"remaining": "6.SEZON YENİ BÖLÜME %s KALDI.",
+      	"releasenew": "6.SEZON 11.BÖLÜM REVELATOR YAYINLANDI!"
+      },
+      "profile": {
+        "profile": "Profil",
+        "settings": "Ayarlarım",
+        "signout": "Çıkış Yap",
+        "commentcount": "Atılan Yorumlar",
+        "subs": "Hesap Türü",
+        "latestwatched": "Son izlenenler",
+        "heading": "Bölüm Adı"
+      },
+      "pagedesc": {
+        "watchfrom": "%1 Bölümünü themiraculous.me üzerinden izle!",
+        "watchfrom2": "Sezon %1 Bölümünü themiraculous.me üzerinden zle!",
+        "watchseason": "Sezon %1 Blümlerini themiraculous.me üzerinden İzle!",
+        "account": "Hesabım Sayfas",
+        "login": "Giriş Sayfası",
+        "privacy": "Gizlilik Sayfası",
+        "register": "Kayıt Ol Sayfası",
+        "404": "404 Sayfası",
+        "credits": "Krediler Sayfası",
+        "home": "Mucize Uğur Böceği ile Kara Kedi Bölümleri İzle",
+        "clips": "Mucize kliplerimiz themiraculous.me üzerindedir!"
+      },
+      "global" : {
+        "Home" : "Ana Sayfa",
+        "Episodes": "Bölümler",
+        "Credits" : "Credits",
+        "Live": "Canlı Yayın",
+        "Language": "Dil",
+        "Signin" : "Giriş Yap"
+      },
+      "404" : {
+        "goback" : "Geri Dön",
+        "message": "Kaybolmuş gibi görünüyorsun. Hadi seni ana sayfaya yönlendirelim."
+      },
+      "words" : {
+        "Privacy" : "Gizlilik Sözlemesi",
+        "Terms": "Kullanım Koşulları",
+        "availability": "Tamamlanan Bölüm Çevirileri",
+        "translation": "Site Çevirme Durumu",
+        "season" : "Sezon",
+        "episodes" : "Bölümleri",
+        "episode" : "Bölüm",
+        "helptranslate" : "TheMiraculous'un çevrilmesinde <a href=\"\">yardımcı</a> olun.",
+        "recommended_episode": "Önerilen Bölümler",
+        "nextepisode": "Sonraki Bölüm",
+        "previousepisode": "Önceki Bölüm",
+        "specials": "Özel Bölümler",
+        "comments": "Yorumlar",
+        "register":  "Kayıt Ol",
+        "email": "E-Posta",
+        "sozlesme": "<a href='/privacy-policy'>Gizlilik Sözleşmesi</a>'ni ve <a href='/terms-conditions'>Kullanım Koşulları</a>'nı okudum. Kabul Ediyorum.",
+        "have": "Hesabın var mı? <a href='/login'>Giriş Yap!</a>",
+        "nocomment": "Bu bölümde hiç yorum yok. Bir tane yazmak ister misiniz?",
+        "episodelist": "Bölüm Listesi",
+        "continuewatching": "İzlemeye Devam Et",
+        "live": "Canlı Yayın",
+        "latestwpisode": "Son Bölümler",
+        "seasons": "Sezonlar",
+        "cokiepopup": "<b>Çerezleri Sever Misin?</b> &#x1F36A;<br> Web sitemizde en iyi deneyimi yaşamanızı sağlamak için çerezleri kullanıyoruz. <a href=\"https://cookiesandyou.com/\" target=\"_blank\">Daha Fazlasını Öğren</a>",
+        "cokieagre": "Kabul Ediyorum",
+        "cokiepolicy": "<h1>Kwami Kingdom Çerez Politikası</h1>\n    <p>\n        Kwami Kingdom olarak, web sitemizi ziyaret ettiğinizde size en iyi deneyimi sunmak için çerezleri kullanıyoruz. Bu politika, Çerezlerin ne olduğunu, nasıl kullanıldığını ve tercihlerinizi nasıl yönetebileceğinizi Saklamaktadır.\n    </p>\n    <h2>1. Çerez Nedir?</h2>\n    <p>\n        Çerezler, tarayıcınız aracılığıyla cihazınıza kaydedilen kk metin dosyalardır. Sitemizi ziyaret ettiğinizde sizi tanımamıza ve tercihleriniz doğrultusunda hizmet sunmamıza yardımcı olurlar.\n    </p>\n    <h2>2. Hangi Çerezleri Kullanıyoruz?</h2>\n    <ul>\n        <li><strong>Zorunlu Çerezler</strong>: Web sitemizin düzgün çalışması için gereklidir.</li>\n        <li><strong>Analitik Çerezler</strong>: Ziyaretilerimizin sitemizle nasıl etkileşime girdiğini anlamamıza yardımc olur.</li>\n        <li><strong>Pazarlama erezleri</strong>: Dier web sitelerinde size daha alakalı reklamlar göstermek için kullanılır.</li>\n    </ul>\n    <h2>3. Çerez Tercihlerinizi Nasıl Yönetirsiniz?</h2>\n    <p>\n        Çerez ayarlarınızı tarayıc ayarlarından yönetebilirsiniz. Ancak, bazı çerezlerin devre dışı brakılmas sitemizin işlevselliğini etkileyebilir.\n    </p>\n    <h2>4. Politika Güncellemeleri</h2>\n    <p>\n        Bu Çerez politikas zaman zaman gncellenebilir. Ltfen en güncel bilgiler için bu sayfayı düzenli olarak kontrol edin.\n    </p>\n",
+        "terms": "<div class=\"col-12\">\n    <p class=\"section__text section__text--small\">\n        Kwami Kingdom'a hoş geldiniz! Web sitemizi kullanarak aşaıdaki koulları kabul etmiş sayılrsınz. Bu koşulları kabul etmiyorsanız, lütfen sitemizi kullanmayı bırakın.\n    </p>\n</div>\n\n<!-- Section List -->\n<div class=\"col-12\">\n    <div class=\"section__list\">\n        <ol>\n            <li>\n                <h4>Kullanım Koşulları</h4>\n                <ol>\n                    <li>Sitemizde sunulan ierik ve hizmetler yalnızca kişisel kullanım içindir. İçeriklerin kopyalanmas, dağıtılması veya ticari amalarla kullanılması yasaktır.</li>\n                </ol>\n            </li>\n\n            <li>\n                <h4>Fikri Mülkiyet</h4>\n                <ol>\n                    <li>Sitede yer alan tüm içerikler, logolar, grafikler ve diğer materyaller Kwami Kingdom'a aittir ve telif hakkı ile korunmaktadr.</li>\n                </ol>\n            </li>\n\n            <li>\n                <h4>Sorumluluk Reddi</h4>\n                <ol>\n                    <li>Sitemizin ieriği doğru ve güncel tutmak iin çaba sarf etsek de, bilgilerdeki hatalardan veya eksikliklerden sorumlu deiliz.</li>\n                </ol>\n            </li>\n\n            <li>\n                <h4>Güncellemeler</h4>\n                <ol>\n                    <li>Bu kullanım koulları zaman zaman güncellenebilir. Deişikliklerden haberdar olmak için bu sayfayı düzenli olarak kontrol edin.</li>\n                </ol>\n            </li>\n        </ol>\n    </div>\n</div>\n",
+        "download": "indir",
+        "clips": "Klipler",
+        "mclips": "Mucize Klipleri",
+        "staff": "Yetkili",
+        "user": "Kullanıcı",
+        "reply": "Yanıtla",
+        "your-reply": "Yanıtınızı girin",
+        "pleaselogin": "Yorum yapmak için giriş yapmalısınız.",
+        "nocommenti": "Lütfen bir yorum yazın.",
+        "system": "Sistem hatası meydana geldi.",
+        "pleasereply": "Lütfen bir yanıt girin.",
+        "sentreply": "Yorumunuz gönderildi.",
+        "activeusers": "Şu anda %s aktif kullanıcı var.",
+        "or": "veya"
+      },
+      "login":{
+        "username": "Kullanıcı Adı",
+        "password": "Şifre",
+        "rememberme" : "Beni Hatrla",
+        "signin" : "Giriş Yap",
+        "register": "Hesabın Yok Mu? <a href='/register'>Kayıt Ol!</a>",
+        "alerterror": "Kullanıcı adınız veya şifreniz yanlş!"
+      },
+      "days":{
+      	"day": "Gün",
+        "hour": "Saat",
+        "minute": "Dakika",
+        "second": "Saniye"
+      },
+      "settings": {
+        "details": "Profil Detayları",
+        "username": "Kullanıcı Adınız",
+        "email": "E-Posta Adresiniz",
+        "preferlang": "Tercih Edilen Dil",
+        "avatarapi": "Avatar API",
+        "save": "Değişiklikleri Kaydet",
+        "entervalidmail": "Lütfen geçerli bir eposta girin.",
+        "success": "Başarıyla güncellendi.",
+        "pwfield": "Güvenlik",
+        "newpassword": "Yeni Şifre",
+        "newpasswordre": "Yeni Şifre (Tekrar)",
+        "oldpw": "<p style='color:red;'>Güvenlik nedeniyle eski şifrenizi girin.</p>"
+      }
+    }
+  ],
+
+  "en": [
+    {
+      "pagetitle": {
+        "home": "Miraculous Full Episodes and Livestreams Free!",
+        "account": "Account",
+        "login": "Login",
+        "privacy": "Privacy Policy",
+        "register": "Register",
+        "404": "404",
+        "credits": "Credits"
+      },
+      "other": {
+      	"remaining": "SEASON 6 NEW EPISODE IS IN %s",
+      	"releasenew": "SEASON 6 EPISODE 11 IS RELEASED"
+      },
+      "profile": {
+        "profile": "Profile",
+        "settings": "Settings",
+        "signout": "Sign Out",
+        "commentcount": "Your Comments",
+        "subs": "Account Type",
+        "latestwatched": "Latest Watched",
+        "heading": "Episode Name"
+      },
+      "pagedesc": {
+        "watchfrom": "Watch %1 from themiraculous.me!",
+        "watchfrom2": "Watch Season %1 Episode %2 from themiraculous.me!",
+        "watchseason": "Watch Season %1 from themiraculous.me!",
+        "clips": "All Miraculous Clips on themiraculous.me!",
+
+        "account": "Account Page",
+        "login": "Login Page",
+        "privacy": "Privacy Page",
+        "register": "Register Page",
+        "404": "404 Page",
+        "credits": "Credits Page",
+        "home": "Watch Miraculous Full Episodes and Livestreams Free!"
+      },
+      "global" : {
+        "Home" : "Home",
+        "Episodes": "Episodes",
+        "Credits" : "Credits",
+        "Live": "Live",
+        "Language": "Language",
+        "Signin" : "Sign In"
+      },
+      "404" : {
+        "goback" : "Go Back",
+        "message": "The page you are looking for not available!"
+      },
+      "words" : {
+        "Privacy" : "Privacy Policy",
+        "Terms": "Terms and Conditions",
+        "availability": "Episode Availability",
+        "translation": "Translation",
+        "season" : "Season",
+        "episodes" : "Episodes",
+        "episode" : "Episode",
+        "helptranslate" : "<a href=\"\">Help</a> with translating TheMiraculous.Me",
+        "recommended_episode": "Recommended Episodes",
+        "nextepisode": "Next Episode",
+        "previousepisode": "Previous Episode",
+        "specials": "Special Episodes",
+        "comments": "Comments",
+        "register":  "Register",
+        "email": "E-Mail",
+        "sozlesme": "I read <a href='/privacy-policy'>Privacy Policy</a> and <a href='/terms-conditions'>Terms of Use</a>.",
+        "have": "Have an account? <a href='/login'>Sign In!</a>",
+        "nocomment": "There are no comments in this episode. Would you like to write one?",
+        "episodelist": "Episode List",
+        "continuewatching": "Continue Watching",
+        "live": "Livestream",
+        "latestwpisode": "Latest Episodes",
+        "seasons": "Seasons",
+        "cokiepopup": "<b>Do you like cookies?</b> &#x1F36A;<br> We use cookies to ensure you get the best experience on our website. <a href=\"https://cookiesandyou.com/\" target=\"_blank\">Learn more</a>",
+        "cokieagre": "I Agree",
+        "cokiepolicy" : "<h1>Kwami Kingdom Cookie Policy</h1>\n    <p>\n        At Kwami Kingdom, we use cookies to enhance your browsing experience and provide personalized content. This policy explains what cookies are, how we use them, and how you can manage your preferences.\n    </p>\n    <h2>1. What Are Cookies?</h2>\n    <p>\n        Cookies are small text files stored on your device by your web browser. They help us recognize your preferences and improve site functionality.\n    </p>\n    <h2>2. Types of Cookies We Use</h2>\n    <ul>\n        <li><strong>Essential Cookies</strong>: These are necessary for the website to function correctly.</li>\n        <li><strong>Analytics Cookies</strong>: These help us understand how visitors interact with our site.</li>\n        <li><strong>Marketing Cookies</strong>: Used to track visitors across websites to display relevant ads.</li>\n    </ul>\n    <h2>3. Managing Your Cookie Preferences</h2>\n    <p>\n        You can manage your cookie settings through your browser preferences. Note that disabling certain cookies may impact your experience on our site.\n    </p>\n    <h2>4. Changes to This Policy</h2>\n    <p>\n        We may update our cookie policy periodically. Please check this page for the latest information.\n    </p>",
+        "terms": "<div class=\"col-12\">\n    <p class=\"section__text section__text--small\">\n        Welcome to Kwami Kingdom! By using our website, you agree to the following terms. If you do not agree, please stop using our site.\n    </p>\n</div>\n\n<!-- Section List -->\n<div class=\"col-12\">\n    <div class=\"section__list\">\n        <ol>\n            <li>\n                <h4>Terms of Use</h4>\n                <ol>\n                    <li>The content and services provided on our site are for personal use only. Copying, distributing, or using the content for commercial purposes is prohibited.</li>\n                </ol>\n            </li>\n\n            <li>\n                <h4>Intellectual Property</h4>\n                <ol>\n                    <li>All content, logos, graphics, and other materials on the site belong to Kwami Kingdom and are protected by copyright.</li>\n                </ol>\n            </li>\n\n            <li>\n                <h4>Disclaimer of Liability</h4>\n                <ol>\n                    <li>While we strive to keep the content of our site accurate and up-to-date, we are not responsible for any errors or omissions.</li>\n                </ol>\n            </li>\n\n            <li>\n                <h4>Updates</h4>\n                <ol>\n                    <li>These terms of use may be updated periodically. Please check this page regularly to stay informed of any changes.</li>\n                </ol>\n            </li>\n        </ol>\n    </div>\n</div>\n",
+        "download": "Download",
+        "clips": "Shorts",
+        "mclips": "Miraculous Shorts",
+        "staff": "Staff",
+        "user": "User",
+        "reply": "Reply",
+        "your-reply": "Your Reply",
+        "pleaselogin": "Please login for reply a comment.",
+        "nocommenti": "Please fill the blanks",
+        "system": "System Error",
+        "pleasereply": "Reply section cannot be empty.",
+        "sentreply": "Your reply has been sent.",
+        "activeusers": "%s active user(s).",
+        "or": "or"
+      },
+      "login":{
+        "username": "Username",
+        "password": "Password",
+        "rememberme" : "Remember Me",
+        "signin" : "SIgn In",
+        "register": "Don't have an account? <a href='/register'>Sign Up!</a>",
+        "alerterror": "Your username or password is incorrect!"
+      },
+      "days":{
+      	"day": "Day",
+        "hour": "Hour",
+        "minute": "Minute",
+        "second": "Second"
+      },
+      "settings": {
+        "details": "Profile Details",
+        "username": "Username",
+        "email": "Email Address",
+        "preferlang": "Preferred Lang",
+        "avatarapi": "Avatar API",
+        "save": "Save Changes",
+        "entervalidmail": "Please enter valid email address!",
+        "success": "Successfully updated details.",
+        "pwfield": "Security",
+        "newpassword": "New Password",
+        "newpasswordre": "Re-Type Your New Password",
+        "oldpw": "<p style='color:red;'>Please type your old password for security.</p>"
+      }
+    }
+  ]
+}
