@@ -165,27 +165,6 @@
             }
         }
 
-        var runtimeSubtitle = document.createElement('div');
-        runtimeSubtitle.className = 'kk-runtime-subtitle';
-        runtimeSubtitle.setAttribute('aria-live', 'polite');
-        runtimeSubtitle.hidden = true;
-        player.el().appendChild(runtimeSubtitle);
-
-        function renderRuntimeSubtitle() {
-            var activeText = '';
-            var tracks = player.textTracks();
-            for (var index = 0; index < tracks.length; index += 1) {
-                var track = tracks[index];
-                if ((track.kind === 'subtitles' || track.kind === 'captions') && track.mode === 'showing' && track.activeCues) {
-                    for (var cueIndex = 0; cueIndex < track.activeCues.length; cueIndex += 1) {
-                        activeText += (activeText ? '\n' : '') + track.activeCues[cueIndex].text;
-                    }
-                }
-            }
-            runtimeSubtitle.textContent = activeText;
-            runtimeSubtitle.hidden = !activeText;
-        }
-
         window.kkSubtitleDebug = {
             player: player,
             tracks: function () {
@@ -223,7 +202,6 @@
                 track.addEventListener('cuechange', function () {
                     debugSubtitles('Track cuechange event', subtitleTrackInfo(track));
                     refreshSubtitleDisplay();
-                    renderRuntimeSubtitle();
                 });
                 track.mode = 'showing';
                 (function (addedTrack) {
@@ -253,10 +231,7 @@
         player.on('error', function () {
             debugSubtitles('Video.js error', player.error());
         });
-        player.on('timeupdate', function () {
-            refreshSubtitleDisplay();
-            renderRuntimeSubtitle();
-        });
+        player.on('timeupdate', refreshSubtitleDisplay);
         window.setInterval(function () {
             var display = player.el().querySelector('.vjs-text-track-display');
             var activeCueText = [];
