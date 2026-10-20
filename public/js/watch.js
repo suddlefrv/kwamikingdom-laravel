@@ -128,33 +128,22 @@
             enableSmoothSeeking: true
         });
 
-        function enableHlsSubtitle() {
+        function disableInitialHlsSubtitles() {
             var tracks = player.textTracks();
-            var fallbackTrack = null;
-            var hasShowingTrack = false;
             for (var index = 0; index < tracks.length; index += 1) {
-                var track = tracks[index];
-                if (track.kind === 'subtitles' || track.kind === 'captions') {
-                    if (track.mode === 'showing') {
-                        hasShowingTrack = true;
-                    }
-                    var language = (track.language || '').toLowerCase().split('-')[0];
-                    if (!hasShowingTrack && (language === 'tr' || track.label === 'Türkçe' || track.default)) {
-                        track.mode = 'showing';
-                        return;
-                    }
-                    fallbackTrack = fallbackTrack || track;
+                if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
+                    tracks[index].mode = 'disabled';
                 }
-            }
-            if (!hasShowingTrack && fallbackTrack) {
-                fallbackTrack.mode = 'showing';
             }
         }
 
-        player.on('loadedmetadata', enableHlsSubtitle);
-        player.on('loadeddata', enableHlsSubtitle);
-        player.on('canplay', enableHlsSubtitle);
-        player.textTracks().addEventListener('addtrack', enableHlsSubtitle);
+        player.textTracks().addEventListener('addtrack', function (event) {
+            var track = event.track;
+            if (track && (track.kind === 'subtitles' || track.kind === 'captions')) {
+                track.mode = 'disabled';
+            }
+        });
+        player.one('loadedmetadata', disableInitialHlsSubtitles);
 
         player.src({ src: source, type: 'application/x-mpegURL', withCredentials: false });
         player.poster(poster);
@@ -163,9 +152,6 @@
         player.responsive(true);
         player.playsinline(true);
         player.playbackRates([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]);
-
-        window.setTimeout(enableHlsSubtitle, 1000);
-        window.setTimeout(enableHlsSubtitle, 2500);
 
         function state(text) {
             var element = playerShell && playerShell.querySelector('.kk-player-state');

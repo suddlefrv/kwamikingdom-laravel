@@ -222,9 +222,12 @@
             border-radius: 16px;
         }
         .kk-player-shell .video-js .vjs-text-track-display {
-            z-index: 3;
-            bottom: 4.5em;
+            z-index: 1;
+            bottom: 3.5em;
             pointer-events: none;
+        }
+        .kk-player-shell .video-js .vjs-control-bar {
+            z-index: 2;
         }
         .kk-player-shell .video-js .vjs-text-track-display > div {
             color: #fff !important;
