@@ -225,8 +225,19 @@
         });
         window.setInterval(function () {
             var display = player.el().querySelector('.vjs-text-track-display');
+            var activeCueText = [];
+            var tracks = player.textTracks();
+            for (var index = 0; index < tracks.length; index += 1) {
+                if (tracks[index].activeCues) {
+                    for (var cueIndex = 0; cueIndex < tracks[index].activeCues.length; cueIndex += 1) {
+                        activeCueText.push(tracks[index].activeCues[cueIndex].text);
+                    }
+                }
+            }
             debugSubtitles('Periodic render snapshot', {
-                tracks: player.textTracks().length,
+                tracks: tracks.length,
+                currentTime: player.currentTime(),
+                activeCueText: activeCueText,
                 displayText: display ? display.textContent.trim() : '',
                 displayVisible: display ? window.getComputedStyle(display).display : 'missing',
                 displayOpacity: display ? window.getComputedStyle(display).opacity : 'missing'
