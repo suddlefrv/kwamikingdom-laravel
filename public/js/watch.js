@@ -93,6 +93,46 @@
         }, 0);
     }
 
+    function parsePlaylistAttributes(line) {
+        var attributes = {};
+        line.replace(/([A-Z-]+)=(".*?"|[^,]*)/g, function (_, key, value) {
+            attributes[key] = value.charAt(0) === '"' && value.charAt(value.length - 1) === '"'
+                ? value.slice(1, -1)
+                : value;
+            return _;
+        });
+        return attributes;
+    }
+
+    function parseVttTime(value) {
+        var parts = value.trim().split(':');
+        var seconds = 0;
+        for (var index = 0; index < parts.length; index += 1) {
+            seconds = seconds * 60 + parseFloat(parts[index]);
+        }
+        return seconds;
+    }
+
+    function parseVttCues(content) {
+        var blocks = content.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split(/\n{2,}/);
+        var cues = [];
+        blocks.forEach(function (block) {
+            var lines = block.split('\n');
+            var timingIndex = lines.findIndex(function (line) { return line.indexOf('-->') !== -1; });
+            if (timingIndex === -1) {
+                return;
+            }
+            var timing = lines[timingIndex].split('-->');
+            var start = parseVttTime(timing[0]);
+            var end = parseVttTime(timing[1].split(/\s+/)[0]);
+            var text = lines.slice(timingIndex + 1).join('\n').trim();
+            if (text && Number.isFinite(start) && Number.isFinite(end)) {
+                cues.push({ start: start, end: end, text: text.replace(/<[^>]+>/g, '') });
+            }
+        });
+        return cues;
+    }
+
     async function setupPlayer() {
         var videoElement = document.getElementById('cokaciktim');
         var playerShell = document.querySelector('.kk-player-shell');
@@ -126,6 +166,64 @@
             },
             plugins: { hotkeys: { enableVolumeScroll: false } },
             enableSmoothSeeking: true
+        });
+
+        var runtimeSubtitle = document.createElement('div');
+        runtimeSubtitle.className = 'kk-runtime-subtitle';
+        runtimeSubtitle.hidden = true;
+        player.el().appendChild(runtimeSubtitle);
+        var runtimeTracks = [];
+        var selectedRuntimeTrack = null;
+
+        async function loadRuntimeSubtitles() {
+            var response = await fetch(source, { credentials: 'omit', cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error('Master playlist subtitles could not be loaded.');
+            }
+            var lines = (await response.text()).split(/\r?\n/);
+            runtimeTracks = lines.filter(function (line) {
+                return line.indexOf('#EXT-X-MEDIA:') === 0 && line.indexOf('TYPE=SUBTITLES') !== -1;
+            }).map(function (line) {
+                var attributes = parsePlaylistAttributes(line.slice('#EXT-X-MEDIA:'.length));
+                return {
+                    label: attributes.NAME || attributes.LANGUAGE || 'Subtitle',
+                    language: attributes.LANGUAGE || '',
+                    url: attributes.URI ? new URL(attributes.URI, source).toString() : '',
+                    cues: null
+                };
+            }).filter(function (track) { return track.url; });
+            debugSubtitles('Runtime subtitle tracks discovered', runtimeTracks.map(function (track) {
+                return { label: track.label, language: track.language, url: track.url };
+            }));
+        }
+
+        async function loadRuntimeTrack(track) {
+            if (track.cues) {
+                return;
+            }
+            var response = await fetch(track.url, { credentials: 'omit', cache: 'no-store' });
+            if (!response.ok) {
+                throw new Error('Runtime subtitle file could not be loaded.');
+            }
+            track.cues = parseVttCues(await response.text());
+            debugSubtitles('Runtime subtitle file parsed', { label: track.label, cues: track.cues.length });
+        }
+
+        function renderRuntimeSubtitle() {
+            if (!selectedRuntimeTrack || !selectedRuntimeTrack.cues) {
+                runtimeSubtitle.hidden = true;
+                return;
+            }
+            var time = player.currentTime();
+            var active = selectedRuntimeTrack.cues.filter(function (cue) {
+                return time >= cue.start && time < cue.end;
+            });
+            runtimeSubtitle.textContent = active.map(function (cue) { return cue.text; }).join('\n');
+            runtimeSubtitle.hidden = active.length === 0;
+        }
+
+        loadRuntimeSubtitles().catch(function (error) {
+            debugSubtitles('Runtime subtitle discovery failed', error.message);
         });
 
         function subtitleTrackInfo(track) {
@@ -217,6 +315,23 @@
         });
         player.textTracks().addEventListener('change', function () {
             debugAllSubtitleTracks('Text track selection changed');
+            var tracks = player.textTracks();
+            for (var index = 0; index < tracks.length; index += 1) {
+                if ((tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') && tracks[index].mode === 'showing') {
+                    selectedRuntimeTrack = runtimeTracks.find(function (runtimeTrack) {
+                        return runtimeTrack.language === tracks[index].language || runtimeTrack.label === tracks[index].label;
+                    }) || null;
+                    if (selectedRuntimeTrack) {
+                        loadRuntimeTrack(selectedRuntimeTrack).then(renderRuntimeSubtitle).catch(function (error) {
+                            debugSubtitles('Runtime subtitle load failed', error.message);
+                        });
+                    }
+                    break;
+                }
+            }
+            if (!selectedRuntimeTrack) {
+                runtimeSubtitle.hidden = true;
+            }
         });
         player.one('loadedmetadata', hideInitialHlsSubtitles);
         player.on('loadedmetadata', function () {
@@ -232,6 +347,7 @@
             debugSubtitles('Video.js error', player.error());
         });
         player.on('timeupdate', refreshSubtitleDisplay);
+        player.on('timeupdate', renderRuntimeSubtitle);
         window.setInterval(function () {
             var display = player.el().querySelector('.vjs-text-track-display');
             var activeCueText = [];

@@ -222,8 +222,7 @@
             border-radius: 16px;
         }
         .kk-player-shell .video-js .vjs-text-track-display {
-            z-index: 1;
-            bottom: 3.5em;
+            display: none !important;
             pointer-events: none;
         }
         .kk-player-shell .video-js .vjs-control-bar {
@@ -240,6 +239,20 @@
             font-size: clamp(14px, 2vw, 22px) !important;
             line-height: 1.35 !important;
             text-shadow: 0 1px 3px #000;
+        }
+        .kk-player-shell .video-js .kk-runtime-subtitle {
+            position: absolute;
+            z-index: 3;
+            right: 10%;
+            bottom: 70px;
+            left: 10%;
+            color: #fff;
+            font-size: clamp(14px, 2vw, 22px);
+            line-height: 1.35;
+            text-align: center;
+            white-space: pre-line;
+            text-shadow: 0 1px 3px #000, 0 2px 14px rgba(0, 0, 0, .8);
+            pointer-events: none;
         }
         .kk-player-shell .video-js .vjs-text-track-display .vjs-text-track-cue {
             color: #fff !important;
