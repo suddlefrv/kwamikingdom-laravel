@@ -252,6 +252,284 @@
             background: rgba(10, 13, 24, .84);
             box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
             backdrop-filter: blur(16px);
+            overflow: visible;
+        }
+        .kk-player-shell .video-js .vjs-audio-button,
+        .kk-player-shell .video-js .vjs-subs-caps-button,
+        .kk-player-shell .video-js .vjs-audio-button + .vjs-menu,
+        .kk-player-shell .video-js .vjs-subs-caps-button + .vjs-menu {
+            display: none !important;
+        }
+        .kk-track-center {
+            position: relative;
+            display: flex;
+            flex: 0 0 auto;
+            align-items: center;
+            z-index: 8;
+            width: 40px;
+            height: 100%;
+            margin: 0;
+            color: #f8f5ff;
+            font-family: inherit;
+        }
+        .kk-track-center__trigger {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0;
+            width: 40px;
+            height: 100%;
+            min-width: 40px;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            color: #fff;
+            background: transparent;
+            box-shadow: none;
+            cursor: pointer;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: .02em;
+            line-height: 1;
+            transition: color .2s ease, background .2s ease;
+        }
+        .kk-track-center__trigger:hover,
+        .kk-track-center.is-open .kk-track-center__trigger {
+            color: #f29bff;
+            background: rgba(255, 255, 255, .1);
+        }
+        .kk-track-center__trigger-icon {
+            display: grid;
+            width: 30px;
+            height: 30px;
+            place-items: center;
+            border-radius: 8px;
+            color: #fff;
+            background: transparent;
+            font-size: 16px;
+        }
+        .kk-track-center__trigger-copy {
+            display: none;
+        }
+        .kk-track-center__trigger-title {
+            font-size: 11px;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+        .kk-track-center__trigger-value {
+            overflow: hidden;
+            color: rgba(255, 255, 255, .58);
+            font-size: 10px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .kk-track-center__chevron {
+            display: none;
+        }
+        .kk-track-center__panel {
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 10px);
+            display: none;
+            width: min(360px, calc(100vw - 36px));
+            box-sizing: border-box;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, .16);
+            border-radius: 18px;
+            color: #f8f5ff !important;
+            background: linear-gradient(145deg, rgba(24, 18, 43, .98), rgba(11, 13, 27, .98));
+            box-shadow: 0 22px 55px rgba(0, 0, 0, .55);
+            backdrop-filter: blur(22px);
+            font-family: 'Rubik', sans-serif !important;
+            font-style: normal !important;
+            font-synthesis: none;
+            isolation: isolate;
+        }
+        .kk-track-center__panel *,
+        .kk-track-center__panel *::before,
+        .kk-track-center__panel *::after {
+            box-sizing: border-box;
+            font-family: inherit;
+            font-style: normal;
+        }
+        .kk-track-center__panel button {
+            position: static !important;
+            float: none !important;
+            transform: none;
+            text-shadow: none !important;
+            text-transform: none;
+        }
+        .kk-track-center [hidden] {
+            display: none !important;
+        }
+        .kk-track-center.is-open .kk-track-center__panel {
+            display: block;
+            animation: kk-track-panel-in .18s ease-out;
+        }
+        .kk-track-center__header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 16px 17px 13px;
+            border-bottom: 1px solid rgba(255, 255, 255, .1);
+        }
+        .kk-track-center__heading {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: -.01em;
+        }
+        .kk-track-center__hint {
+            margin: 4px 0 0;
+            color: rgba(255, 255, 255, .48);
+            font-size: 10px;
+        }
+        .kk-track-center__close {
+            display: grid !important;
+            flex: 0 0 28px;
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
+            min-height: 28px !important;
+            place-items: center;
+            border: 0;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, .68);
+            background: rgba(255, 255, 255, .08);
+            cursor: pointer;
+            font-size: 17px;
+        }
+        .kk-track-center__close:hover { color: #fff; background: rgba(255, 255, 255, .16); }
+        .kk-track-center__tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+            margin: 13px 14px 10px;
+            padding: 4px;
+            border-radius: 11px;
+            background: rgba(0, 0, 0, .22);
+        }
+        .kk-track-center__tab {
+            display: block !important;
+            width: 100% !important;
+            height: 36px !important;
+            min-width: 0 !important;
+            min-height: 36px !important;
+            margin: 0 !important;
+            padding: 9px 8px;
+            border: 0;
+            border-radius: 8px;
+            color: rgba(255, 255, 255, .5);
+            background: transparent;
+            cursor: pointer;
+            font: inherit !important;
+            font-size: 11px;
+            font-weight: 700;
+        }
+        .kk-track-center__tab.is-active {
+            color: #fff;
+            background: linear-gradient(100deg, rgba(155, 63, 255, .75), rgba(224, 93, 187, .7));
+            box-shadow: 0 5px 15px rgba(155, 63, 255, .22);
+        }
+        .kk-track-center__list {
+            display: grid;
+            gap: 6px;
+            max-height: min(52vh, 420px);
+            overflow-y: auto;
+            padding: 3px 10px 12px;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(213, 133, 255, .6) transparent;
+        }
+        .kk-track-center__option {
+            display: flex !important;
+            align-items: center;
+            gap: 11px;
+            width: 100% !important;
+            height: auto !important;
+            min-height: 52px;
+            margin: 0 !important;
+            padding: 9px 11px;
+            border: 1px solid transparent;
+            border-radius: 12px;
+            color: rgba(255, 255, 255, .72);
+            background: rgba(255, 255, 255, .045);
+            cursor: pointer;
+            font: inherit !important;
+            font-size: 12px !important;
+            font-weight: 400;
+            line-height: 1.25 !important;
+            text-align: left;
+            transition: border-color .18s ease, background .18s ease, color .18s ease;
+        }
+        .kk-track-center__option:hover,
+        .kk-track-center__option:focus-visible {
+            border-color: rgba(213, 133, 255, .55);
+            color: #fff;
+            background: rgba(180, 76, 255, .16);
+            outline: none;
+        }
+        .kk-track-center__option.is-selected {
+            border-color: rgba(213, 133, 255, .65);
+            color: #fff;
+            background: linear-gradient(100deg, rgba(155, 63, 255, .3), rgba(224, 93, 187, .18));
+            box-shadow: inset 3px 0 #c15cff;
+        }
+        .kk-track-center__flag {
+            display: grid;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, .1);
+            font-size: 19px;
+        }
+        .kk-track-center__option-copy {
+            display: grid;
+            flex: 1;
+            gap: 3px;
+            min-width: 0;
+            color: inherit;
+        }
+        .kk-track-center__option-title {
+            overflow: hidden;
+            color: #f4d8ff;
+            font-size: 12px;
+            font-weight: 600;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .kk-track-center__option-description {
+            overflow: hidden;
+            color: rgba(255, 255, 255, .48);
+            font-size: 10px;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .kk-track-center__check {
+            display: grid;
+            flex: 0 0 22px;
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            min-height: 22px;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 50%;
+            color: transparent;
+            font-size: 12px;
+        }
+        .kk-track-center__option.is-selected .kk-track-center__check {
+            border-color: #d88cff;
+            color: #fff;
+            background: #b858ed;
+        }
+        @keyframes kk-track-panel-in {
+            from { opacity: 0; transform: translateY(-7px); }
+            to { opacity: 1; transform: translateY(0); }
         }
         .kk-player-shell .video-js .vjs-play-progress,
         .kk-player-shell .video-js .vjs-volume-level {
@@ -312,6 +590,21 @@
             .kk-player-shell .video-js .vjs-tech { border-radius: 11px; }
             .kk-player-shell .video-js .vjs-control-bar { right: 6px; bottom: 6px; left: 6px; height: 44px; border-radius: 11px; }
             .kk-player-shell .video-js .vjs-big-play-button { width: 60px !important; height: 60px !important; margin: -30px 0 0 -30px !important; line-height: 60px !important; font-size: 1.8em !important; }
+            .kk-track-center {
+                width: 40px;
+            }
+            .kk-track-center__trigger {
+                width: 40px;
+                min-width: 40px;
+            }
+            .kk-track-center__panel {
+                right: -4px;
+                width: min(320px, calc(100vw - 20px));
+                max-height: calc(100% - 20px);
+            }
+            .kk-track-center__list {
+                max-height: min(48vh, 300px);
+            }
         }
         .cokaciktim-dimensions {
             width: 100% !important;
@@ -553,6 +846,34 @@
                                 <a href="https://videojs.com/html5-video-support/" target="_blank">unfortunately your browser is not supported</a>
                             </p>
                             </video>
+                            <div class="kk-track-center" data-track-center>
+                                <button type="button" class="kk-track-center__trigger" data-track-center-trigger
+                                    aria-label="Ses ve altyazı seçenekleri" aria-expanded="false" aria-controls="kk-track-center-panel">
+                                    <span class="kk-track-center__trigger-icon" aria-hidden="true"><i class="fa-solid fa-sliders"></i></span>
+                                    <span class="kk-track-center__trigger-copy">
+                                        <span class="kk-track-center__trigger-title">Track Center</span>
+                                        <span class="kk-track-center__trigger-value" data-track-center-value>Ses ve altyazı</span>
+                                    </span>
+                                    <i class="fa-solid fa-chevron-down kk-track-center__chevron" aria-hidden="true"></i>
+                                </button>
+                                <div class="kk-track-center__panel" id="kk-track-center-panel" data-track-center-panel hidden>
+                                    <div class="kk-track-center__header">
+                                        <div>
+                                            <h2 class="kk-track-center__heading">Ses ve altyazı</h2>
+                                            <p class="kk-track-center__hint">Oynatma dilini ve altyazıyı seç</p>
+                                        </div>
+                                        <button type="button" class="kk-track-center__close" data-track-center-close aria-label="Kapat">
+                                            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                                        </button>
+                                    </div>
+                                    <div class="kk-track-center__tabs" role="tablist" aria-label="Track türü">
+                                        <button type="button" class="kk-track-center__tab is-active" data-track-tab="audio" role="tab" aria-selected="true">Ses</button>
+                                        <button type="button" class="kk-track-center__tab" data-track-tab="subtitle" role="tab" aria-selected="false">Altyazı</button>
+                                    </div>
+                                    <div class="kk-track-center__list" data-track-list="audio" role="listbox" aria-label="Ses seçenekleri"></div>
+                                    <div class="kk-track-center__list" data-track-list="subtitle" role="listbox" aria-label="Altyazı seçenekleri" hidden></div>
+                                </div>
+                            </div>
                             <div class="kk-player-corner" aria-hidden="true"><span></span><span></span><span></span></div>
                         </div>
                     </div>

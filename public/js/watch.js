@@ -93,6 +93,244 @@
         }, 0);
     }
 
+    function parsePlaylistAttributes(line) {
+        var attributes = {};
+        line.replace(/([A-Z-]+)=(".*?"|[^,]*)/g, function (_, key, value) {
+            attributes[key] = value.charAt(0) === '"' && value.charAt(value.length - 1) === '"'
+                ? value.slice(1, -1)
+                : value;
+            return _;
+        });
+        return attributes;
+    }
+
+    var languageMeta = {
+        en: ['🇬🇧', 'English', 'Original audio'],
+        'en-ad': ['🇬🇧', 'English', 'Audio description'],
+        fr: ['🇫🇷', 'Français', 'Audio original'],
+        'fr-ad': ['🇫🇷', 'Français', 'Audio description'],
+        tr: ['🇹🇷', 'Türkçe', 'Altyazı'],
+        id: ['🇮🇩', 'Indonesia', 'Altyazı'],
+        ms: ['🇲🇾', 'Melayu', 'Altyazı'],
+        'pt-br': ['🇧🇷', 'Português (Brasil)', 'Altyazı'],
+        'zh-cmn': ['🇨🇳', '普通话 (Mandarin)', 'Altyazı'],
+        'zh-tw': ['🇹🇼', '國語 (Taiwanese Mandarin)', 'Altyazı'],
+        uk: ['🇺🇦', 'Українська', 'Forced subtitles']
+    };
+
+    function trackLabel(language, fallback, type) {
+        var metadata = languageMeta[(language || '').toLowerCase()] || ['🌐', fallback || 'Language', type];
+        return metadata[0] + ' ' + metadata[1] + ' · ' + (type || metadata[2]);
+    }
+
+    function trackDescription(language, type) {
+        var metadata = languageMeta[(language || '').toLowerCase()];
+        if (type === 'Altyazı') {
+            return metadata && metadata[2] === 'Forced subtitles' ? metadata[2] : 'Altyazı';
+        }
+        return metadata ? metadata[2] : type;
+    }
+
+    function decorateAudioTracks(player) {
+        var tracks = player.audioTracks();
+        for (var index = 0; index < tracks.length; index += 1) {
+            var track = tracks[index];
+            track.label = trackLabel(track.language, track.label, languageMeta[track.language] ? languageMeta[track.language][2] : 'Audio');
+        }
+    }
+
+    function setupTrackCenter(player, playerShell) {
+        var center = playerShell && playerShell.querySelector('[data-track-center]');
+        if (!center) {
+            return { refresh: function () {} };
+        }
+
+        var trigger = center.querySelector('[data-track-center-trigger]');
+        var panel = center.querySelector('[data-track-center-panel]');
+        var value = center.querySelector('[data-track-center-value]');
+        var close = center.querySelector('[data-track-center-close]');
+        var tabs = center.querySelectorAll('[data-track-tab]');
+        var lists = center.querySelectorAll('[data-track-list]');
+        var activeTab = 'audio';
+
+        player.ready(function () {
+            var controlBar = player.controlBar;
+            if (controlBar && center.parentNode !== controlBar.el()) {
+                controlBar.el().appendChild(center);
+            }
+        });
+
+        function setOpen(open) {
+            center.classList.toggle('is-open', open);
+            trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+            panel.hidden = !open;
+        }
+
+        function setTab(tab) {
+            activeTab = tab;
+            for (var tabIndex = 0; tabIndex < tabs.length; tabIndex += 1) {
+                var tabButton = tabs[tabIndex];
+                var isActive = tabButton.dataset.trackTab === tab;
+                tabButton.classList.toggle('is-active', isActive);
+                tabButton.setAttribute('aria-selected', isActive ? 'true' : 'false');
+            }
+            for (var listIndex = 0; listIndex < lists.length; listIndex += 1) {
+                lists[listIndex].hidden = lists[listIndex].dataset.trackList !== tab;
+            }
+            render();
+        }
+
+        function getAudioTracks() {
+            var tracks = player.audioTracks();
+            var result = [];
+            for (var index = 0; index < tracks.length; index += 1) {
+                result.push(tracks[index]);
+            }
+            return result;
+        }
+
+        function getSubtitleTracks() {
+            var remoteTracks = player.remoteTextTracks();
+            var result = [];
+            for (var index = 0; index < remoteTracks.length; index += 1) {
+                if (remoteTracks[index].kind === 'subtitles' || remoteTracks[index].kind === 'captions') {
+                    result.push(remoteTracks[index]);
+                }
+            }
+            if (result.length) {
+                return result;
+            }
+
+            var tracks = player.textTracks();
+            for (var trackIndex = 0; trackIndex < tracks.length; trackIndex += 1) {
+                if (tracks[trackIndex].kind === 'subtitles' || tracks[trackIndex].kind === 'captions') {
+                    result.push(tracks[trackIndex]);
+                }
+            }
+            return result;
+        }
+
+        function languageDetails(track, type) {
+            var language = (track.language || '').toLowerCase();
+            var metadata = languageMeta[language];
+            return {
+                flag: metadata ? metadata[0] : '🌐',
+                title: metadata ? metadata[1] : (track.label || language || 'Language'),
+                description: trackDescription(language, type)
+            };
+        }
+
+        function createOption(details, selected, handler) {
+            var option = document.createElement('button');
+            option.type = 'button';
+            option.className = 'kk-track-center__option' + (selected ? ' is-selected' : '');
+            option.setAttribute('role', 'option');
+            option.setAttribute('aria-selected', selected ? 'true' : 'false');
+            option.addEventListener('click', handler);
+
+            var flag = document.createElement('span');
+            flag.className = 'kk-track-center__flag';
+            flag.textContent = details.flag;
+            flag.setAttribute('aria-hidden', 'true');
+
+            var copy = document.createElement('span');
+            copy.className = 'kk-track-center__option-copy';
+            var title = document.createElement('span');
+            title.className = 'kk-track-center__option-title';
+            title.textContent = details.title;
+            var description = document.createElement('span');
+            description.className = 'kk-track-center__option-description';
+            description.textContent = details.description;
+            copy.appendChild(title);
+            copy.appendChild(description);
+
+            var check = document.createElement('span');
+            check.className = 'kk-track-center__check';
+            check.textContent = '✓';
+            check.setAttribute('aria-hidden', 'true');
+            option.appendChild(flag);
+            option.appendChild(copy);
+            option.appendChild(check);
+            return option;
+        }
+
+        function emptyOption(text) {
+            var empty = document.createElement('div');
+            empty.className = 'kk-track-center__option';
+            empty.setAttribute('aria-disabled', 'true');
+            empty.textContent = text;
+            return empty;
+        }
+
+        function render() {
+            var audioList = center.querySelector('[data-track-list="audio"]');
+            var subtitleList = center.querySelector('[data-track-list="subtitle"]');
+            var audioTracks = getAudioTracks();
+            var subtitleTracks = getSubtitleTracks();
+            var selectedAudio = audioTracks.find(function (track) { return track.enabled; });
+            var selectedSubtitle = subtitleTracks.find(function (track) { return track.mode === 'showing'; });
+
+            audioList.textContent = '';
+            if (!audioTracks.length) {
+                audioList.appendChild(emptyOption('Ses seçenekleri yükleniyor...'));
+            } else {
+                audioTracks.forEach(function (track) {
+                    var details = languageDetails(track, 'Ses');
+                    audioList.appendChild(createOption(details, track === selectedAudio, function () {
+                        audioTracks.forEach(function (audioTrack) { audioTrack.enabled = audioTrack === track; });
+                        render();
+                    }));
+                });
+            }
+
+            subtitleList.textContent = '';
+            subtitleList.appendChild(createOption({
+                flag: '✕',
+                title: 'Kapalı',
+                description: 'Altyazı gösterme'
+            }, !selectedSubtitle, function () {
+                subtitleTracks.forEach(function (subtitleTrack) { subtitleTrack.mode = 'disabled'; });
+                render();
+            }));
+            subtitleTracks.forEach(function (track) {
+                var details = languageDetails(track, 'Altyazı');
+                subtitleList.appendChild(createOption(details, track === selectedSubtitle, function () {
+                    subtitleTracks.forEach(function (subtitleTrack) {
+                        subtitleTrack.mode = subtitleTrack === track ? 'showing' : 'disabled';
+                    });
+                    render();
+                }));
+            });
+
+            var current = activeTab === 'audio' ? selectedAudio : selectedSubtitle;
+            value.textContent = current
+                ? languageDetails(current, activeTab === 'audio' ? 'Ses' : 'Altyazı').title
+                : (activeTab === 'subtitle' ? 'Kapalı' : 'Ses seçin');
+        }
+
+        trigger.addEventListener('click', function () { setOpen(!center.classList.contains('is-open')); });
+        close.addEventListener('click', function () { setOpen(false); });
+        for (var tabIndex = 0; tabIndex < tabs.length; tabIndex += 1) {
+            tabs[tabIndex].addEventListener('click', function () { setTab(this.dataset.trackTab); });
+        }
+        document.addEventListener('click', function (event) {
+            if (!center.contains(event.target)) {
+                setOpen(false);
+            }
+        });
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                setOpen(false);
+            }
+        });
+        player.on('texttrackchange', render);
+        player.on('loadedmetadata', render);
+        setTab(activeTab);
+        setOpen(false);
+        render();
+        return { refresh: render };
+    }
+
     async function setupPlayer() {
         var videoElement = document.getElementById('cokaciktim');
         var playerShell = document.querySelector('.kk-player-shell');
@@ -127,6 +365,7 @@
             plugins: { hotkeys: { enableVolumeScroll: false } },
             enableSmoothSeeking: true
         });
+        var trackCenter = setupTrackCenter(player, playerShell);
 
         player.textTracks().addEventListener('addtrack', function (event) {
             var track = event.track;
@@ -142,6 +381,66 @@
         player.responsive(true);
         player.playsinline(true);
         player.playbackRates([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]);
+
+        function clearSubtitleTracks() {
+            var tracks = player.remoteTextTracks();
+            for (var index = tracks.length - 1; index >= 0; index -= 1) {
+                if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
+                    player.removeRemoteTextTrack(tracks[index]);
+                }
+            }
+        }
+
+        function clearNativeSubtitleTracks() {
+            var tracks = player.textTracks();
+            for (var index = 0; index < tracks.length; index += 1) {
+                if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
+                    tracks[index].mode = 'disabled';
+                }
+            }
+        }
+
+        fetch(source, { credentials: 'omit', cache: 'no-store' }).then(function (response) {
+            if (!response.ok) {
+                throw new Error('Master playlist subtitles could not be loaded.');
+            }
+            return response.text();
+        }).then(function (playlist) {
+            var subtitleTracks = playlist.split(/\r?\n/).filter(function (line) {
+                return line.indexOf('#EXT-X-MEDIA:') === 0 && line.indexOf('TYPE=SUBTITLES') !== -1;
+            }).map(function (line) {
+                var attributes = parsePlaylistAttributes(line.slice('#EXT-X-MEDIA:'.length));
+                return attributes.URI ? {
+                    src: new URL(attributes.URI, source).toString(),
+                    srclang: attributes.LANGUAGE || '',
+                    label: attributes.NAME || attributes.LANGUAGE || 'Subtitle'
+                } : null;
+            }).filter(Boolean);
+
+            function addSubtitleTracks() {
+                clearSubtitleTracks();
+                clearNativeSubtitleTracks();
+                subtitleTracks.forEach(function (track) {
+                    player.addRemoteTextTrack({
+                        kind: 'subtitles',
+                        src: track.src,
+                        srclang: track.srclang,
+                        label: trackLabel(track.srclang, track.label, trackDescription(track.srclang, 'Altyazı')),
+                        default: false
+                    }, false);
+                });
+                trackCenter.refresh();
+            }
+
+            player.one('loadedmetadata', addSubtitleTracks);
+            window.setTimeout(addSubtitleTracks, 2000);
+        }).catch(function (error) {
+            console.error('Playlist subtitle tracks could not be added:', error);
+        });
+        player.on('loadedmetadata', function () {
+            decorateAudioTracks(player);
+            window.setTimeout(function () { decorateAudioTracks(player); }, 500);
+        });
 
         function state(text) {
             var element = playerShell && playerShell.querySelector('.kk-player-state');
