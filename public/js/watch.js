@@ -128,22 +128,94 @@
             enableSmoothSeeking: true
         });
 
+        function subtitleTrackInfo(track) {
+            return {
+                kind: track.kind,
+                label: track.label,
+                language: track.language,
+                mode: track.mode,
+                readyState: track.readyState,
+                cues: track.cues ? track.cues.length : 0,
+                activeCues: track.activeCues ? track.activeCues.length : 0,
+                src: track.src || ''
+            };
+        }
+
+        function debugSubtitles(message, details) {
+            if (window.console && typeof window.console.log === 'function') {
+                window.console.log('[KWAMI SUBTITLE DEBUG] ' + message, details || '');
+            }
+        }
+
+        function debugAllSubtitleTracks(message) {
+            var tracks = player.textTracks();
+            var details = [];
+            for (var index = 0; index < tracks.length; index += 1) {
+                if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
+                    details.push(subtitleTrackInfo(tracks[index]));
+                }
+            }
+            debugSubtitles(message, details);
+        }
+
+        window.kkSubtitleDebug = {
+            player: player,
+            tracks: function () {
+                debugAllSubtitleTracks('Manual track snapshot');
+            }
+        };
+        debugSubtitles('Player initialized', { source: source, nativeTextTracks: false });
+
         function disableInitialHlsSubtitles() {
             var tracks = player.textTracks();
             for (var index = 0; index < tracks.length; index += 1) {
                 if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
+                    debugSubtitles('Disabling initial track', subtitleTrackInfo(tracks[index]));
                     tracks[index].mode = 'disabled';
                 }
             }
+            debugAllSubtitleTracks('After initial subtitle disable');
         }
 
         player.textTracks().addEventListener('addtrack', function (event) {
             var track = event.track;
             if (track && (track.kind === 'subtitles' || track.kind === 'captions')) {
+                debugSubtitles('Track added by VHS', subtitleTrackInfo(track));
+                track.addEventListener('load', function () {
+                    debugSubtitles('Track load event', subtitleTrackInfo(track));
+                });
+                track.addEventListener('cuechange', function () {
+                    debugSubtitles('Track cuechange event', subtitleTrackInfo(track));
+                });
                 track.mode = 'disabled';
+                debugSubtitles('Track disabled after add', subtitleTrackInfo(track));
             }
         });
+        player.textTracks().addEventListener('change', function () {
+            debugAllSubtitleTracks('Text track selection changed');
+        });
         player.one('loadedmetadata', disableInitialHlsSubtitles);
+        player.on('loadedmetadata', function () {
+            debugAllSubtitleTracks('Video.js loadedmetadata');
+        });
+        player.on('loadeddata', function () {
+            debugAllSubtitleTracks('Video.js loadeddata');
+        });
+        player.on('canplay', function () {
+            debugAllSubtitleTracks('Video.js canplay');
+        });
+        player.on('error', function () {
+            debugSubtitles('Video.js error', player.error());
+        });
+        window.setInterval(function () {
+            var display = player.el().querySelector('.vjs-text-track-display');
+            debugSubtitles('Periodic render snapshot', {
+                tracks: player.textTracks().length,
+                displayText: display ? display.textContent.trim() : '',
+                displayVisible: display ? window.getComputedStyle(display).display : 'missing',
+                displayOpacity: display ? window.getComputedStyle(display).opacity : 'missing'
+            });
+        }, 5000);
 
         player.src({ src: source, type: 'application/x-mpegURL', withCredentials: false });
         player.poster(poster);
