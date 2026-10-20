@@ -222,7 +222,8 @@
             border-radius: 16px;
         }
         .kk-player-shell .video-js .vjs-text-track-display {
-            display: none !important;
+            z-index: 1;
+            bottom: 4.5em;
             pointer-events: none;
         }
         .kk-player-shell .video-js .vjs-control-bar {
@@ -231,30 +232,7 @@
         .kk-player-shell .video-js .vjs-text-track-display > div {
             background: transparent !important;
         }
-        .kk-player-shell .video-js .vjs-text-track-display > div > div,
-        .kk-player-shell .video-js .vjs-text-track-display .vjs-text-track-cue {
-            color: #fff !important;
-            background: rgba(5, 7, 14, .86) !important;
-            box-shadow: 0 2px 14px rgba(0, 0, 0, .5);
-            font-size: clamp(14px, 2vw, 22px) !important;
-            line-height: 1.35 !important;
-            text-shadow: 0 1px 3px #000;
-        }
-        .kk-player-shell .video-js .kk-runtime-subtitle {
-            position: absolute;
-            z-index: 3;
-            right: 10%;
-            bottom: 70px;
-            left: 10%;
-            color: #fff;
-            font-size: clamp(14px, 2vw, 22px);
-            line-height: 1.35;
-            text-align: center;
-            white-space: pre-line;
-            text-shadow: 0 1px 3px #000, 0 2px 14px rgba(0, 0, 0, .8);
-            pointer-events: none;
-        }
-        .kk-player-shell .video-js .vjs-text-track-display .vjs-text-track-cue {
+        .kk-player-shell .video-js .vjs-text-track-display > div > div {
             color: #fff !important;
             background: rgba(5, 7, 14, .86) !important;
             box-shadow: 0 2px 14px rgba(0, 0, 0, .5);
