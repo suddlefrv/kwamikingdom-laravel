@@ -158,6 +158,13 @@
             debugSubtitles(message, details);
         }
 
+        function refreshSubtitleDisplay() {
+            var display = player.getChild('TextTrackDisplay');
+            if (display && typeof display.updateDisplay === 'function') {
+                display.updateDisplay();
+            }
+        }
+
         window.kkSubtitleDebug = {
             player: player,
             tracks: function () {
@@ -194,6 +201,7 @@
                 });
                 track.addEventListener('cuechange', function () {
                     debugSubtitles('Track cuechange event', subtitleTrackInfo(track));
+                    refreshSubtitleDisplay();
                 });
                 track.mode = 'showing';
                 (function (addedTrack) {
@@ -223,6 +231,7 @@
         player.on('error', function () {
             debugSubtitles('Video.js error', player.error());
         });
+        player.on('timeupdate', refreshSubtitleDisplay);
         window.setInterval(function () {
             var display = player.el().querySelector('.vjs-text-track-display');
             var activeCueText = [];
