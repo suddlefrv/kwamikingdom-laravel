@@ -93,105 +93,6 @@
         }, 0);
     }
 
-    function parsePlaylistAttributes(line) {
-        var attributes = {};
-        line.replace(/([A-Z-]+)=(".*?"|[^,]*)/g, function (_, key, value) {
-            attributes[key] = value.charAt(0) === '"' && value.charAt(value.length - 1) === '"'
-                ? value.slice(1, -1)
-                : value;
-            return _;
-        });
-        return attributes;
-    }
-
-    async function prepareSubtitleSource(source) {
-        var response = await fetch(source, { credentials: 'omit', cache: 'no-store' });
-        if (!response.ok) {
-            throw new Error('Subtitle file could not be loaded.');
-        }
-
-        var content = await response.text();
-        content = content.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
-        content = content.replace(/^[\s\u0000-\u001f]+/, '');
-        var firstLine = content.split('\n')[0].trim();
-        if (!/^WEBVTT(?:[ \t].*)?$/.test(firstLine)) {
-            var preview = content.slice(0, 80).replace(/\s+/g, ' ').trim();
-            throw new Error('Subtitle file is not a valid WebVTT document. Response starts with: ' + preview);
-        }
-
-        return URL.createObjectURL(new Blob([content], { type: 'text/vtt' }));
-    }
-
-    async function addPlaylistSubtitles(player, source) {
-        var response = await fetch(source, { credentials: 'omit', cache: 'no-store' });
-        if (!response.ok) {
-            throw new Error('Master playlist subtitles could not be loaded.');
-        }
-
-        var lines = (await response.text()).split(/\r?\n/);
-        var existingSources = {};
-        for (var existingIndex = 0; existingIndex < player.remoteTextTracks().length; existingIndex += 1) {
-            var existingTrack = player.remoteTextTracks()[existingIndex];
-            if (existingTrack.src) {
-                existingSources[existingTrack.src] = true;
-            }
-        }
-
-        var defaultTrack = null;
-        var subtitleLines = lines.filter(function (line) {
-            return line.indexOf('#EXT-X-MEDIA:') === 0 && line.indexOf('TYPE=SUBTITLES') !== -1;
-        });
-
-        for (var lineIndex = 0; lineIndex < subtitleLines.length; lineIndex += 1) {
-            var line = subtitleLines[lineIndex];
-            var attributes = parsePlaylistAttributes(line.slice('#EXT-X-MEDIA:'.length));
-            if (!attributes.URI || !attributes.NAME) {
-                continue;
-            }
-
-            var trackSource = new URL(attributes.URI, source).toString();
-            if (existingSources[trackSource]) {
-                continue;
-            }
-
-            var preparedTrackSource = await prepareSubtitleSource(trackSource);
-            var track = player.addRemoteTextTrack({
-                kind: 'subtitles',
-                src: preparedTrackSource,
-                srclang: attributes.LANGUAGE || '',
-                label: attributes.NAME,
-                default: attributes.DEFAULT === 'YES'
-            }, false);
-
-            var textTrack = track && track.track ? track.track : track;
-            if (textTrack) {
-                textTrack.addEventListener('loaded', function () {
-                    if (attributes.DEFAULT === 'YES' || attributes.LANGUAGE === 'tr') {
-                        textTrack.mode = 'showing';
-                    }
-                });
-            }
-
-            if (attributes.DEFAULT === 'YES' && textTrack) {
-                defaultTrack = textTrack;
-            }
-        }
-
-        if (defaultTrack) {
-            defaultTrack.mode = 'showing';
-        }
-
-        window.setTimeout(function () {
-            var tracks = player.textTracks();
-            for (var index = 0; index < tracks.length; index += 1) {
-                if (tracks[index].language === 'tr' || tracks[index].label === 'Türkçe' || tracks[index].default) {
-                    tracks[index].mode = 'showing';
-                    break;
-                }
-            }
-        }, 1000);
-    }
-
     async function setupPlayer() {
         var videoElement = document.getElementById('cokaciktim');
         var playerShell = document.querySelector('.kk-player-shell');
@@ -227,6 +128,34 @@
             enableSmoothSeeking: true
         });
 
+        function enableHlsSubtitle() {
+            var tracks = player.textTracks();
+            var fallbackTrack = null;
+            var hasShowingTrack = false;
+            for (var index = 0; index < tracks.length; index += 1) {
+                var track = tracks[index];
+                if (track.kind === 'subtitles' || track.kind === 'captions') {
+                    if (track.mode === 'showing') {
+                        hasShowingTrack = true;
+                    }
+                    var language = (track.language || '').toLowerCase().split('-')[0];
+                    if (!hasShowingTrack && (language === 'tr' || track.label === 'Türkçe' || track.default)) {
+                        track.mode = 'showing';
+                        return;
+                    }
+                    fallbackTrack = fallbackTrack || track;
+                }
+            }
+            if (!hasShowingTrack && fallbackTrack) {
+                fallbackTrack.mode = 'showing';
+            }
+        }
+
+        player.on('loadedmetadata', enableHlsSubtitle);
+        player.on('loadeddata', enableHlsSubtitle);
+        player.on('canplay', enableHlsSubtitle);
+        player.textTracks().addEventListener('addtrack', enableHlsSubtitle);
+
         player.src({ src: source, type: 'application/x-mpegURL', withCredentials: false });
         player.poster(poster);
         player.controls(true);
@@ -235,32 +164,8 @@
         player.playsinline(true);
         player.playbackRates([0.25, 0.5, 0.75, 1, 1.25, 1.5, 2]);
 
-        function enableHlsSubtitle() {
-            var tracks = player.textTracks();
-            var fallbackTrack = null;
-            for (var index = 0; index < tracks.length; index += 1) {
-                var track = tracks[index];
-                if (track.kind === 'subtitles' || track.kind === 'captions') {
-                    if (track.language === 'tr' || track.label === 'Türkçe' || track.default) {
-                        track.mode = 'showing';
-                        return;
-                    }
-                    fallbackTrack = fallbackTrack || track;
-                }
-            }
-            if (fallbackTrack) {
-                fallbackTrack.mode = 'showing';
-            }
-        }
-
-        player.one('loadedmetadata', function () {
-            window.setTimeout(enableHlsSubtitle, 0);
-            window.setTimeout(enableHlsSubtitle, 500);
-            window.setTimeout(enableHlsSubtitle, 1500);
-        });
-        addPlaylistSubtitles(player, source).catch(function (error) {
-            console.warn('Playlist subtitle tracks could not be added:', error);
-        });
+        window.setTimeout(enableHlsSubtitle, 1000);
+        window.setTimeout(enableHlsSubtitle, 2500);
 
         function state(text) {
             var element = playerShell && playerShell.querySelector('.kk-player-state');
