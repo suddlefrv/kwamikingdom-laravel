@@ -166,15 +166,15 @@
         };
         debugSubtitles('Player initialized', { source: source, nativeTextTracks: false });
 
-        function disableInitialHlsSubtitles() {
+        function hideInitialHlsSubtitles() {
             var tracks = player.textTracks();
             for (var index = 0; index < tracks.length; index += 1) {
                 if (tracks[index].kind === 'subtitles' || tracks[index].kind === 'captions') {
-                    debugSubtitles('Disabling initial track', subtitleTrackInfo(tracks[index]));
-                    tracks[index].mode = 'disabled';
+                    debugSubtitles('Hiding initial track', subtitleTrackInfo(tracks[index]));
+                    tracks[index].mode = 'hidden';
                 }
             }
-            debugAllSubtitleTracks('After initial subtitle disable');
+            debugAllSubtitleTracks('After initial subtitle hide');
         }
 
         player.textTracks().addEventListener('addtrack', function (event) {
@@ -187,14 +187,14 @@
                 track.addEventListener('cuechange', function () {
                     debugSubtitles('Track cuechange event', subtitleTrackInfo(track));
                 });
-                track.mode = 'disabled';
-                debugSubtitles('Track disabled after add', subtitleTrackInfo(track));
+                track.mode = 'hidden';
+                debugSubtitles('Track hidden after add', subtitleTrackInfo(track));
             }
         });
         player.textTracks().addEventListener('change', function () {
             debugAllSubtitleTracks('Text track selection changed');
         });
-        player.one('loadedmetadata', disableInitialHlsSubtitles);
+        player.one('loadedmetadata', hideInitialHlsSubtitles);
         player.on('loadedmetadata', function () {
             debugAllSubtitleTracks('Video.js loadedmetadata');
         });
