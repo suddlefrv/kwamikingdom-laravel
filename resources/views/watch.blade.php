@@ -145,7 +145,7 @@
         }
         .kk-player-shell {
             position: relative;
-            overflow: hidden;
+            overflow: visible;
             isolation: isolate;
             padding: 10px;
             border: 1px solid rgba(255, 255, 255, .12);
@@ -156,10 +156,14 @@
         .kk-player-shell::before {
             position: absolute;
             z-index: -1;
-            inset: -45%;
-            background: conic-gradient(from 90deg, transparent, rgba(121, 19, 172, .24), transparent 35%, rgba(239, 91, 121, .18), transparent 65%);
+            inset: -1px;
+            border: 1px solid transparent;
+            border-radius: inherit;
+            background: linear-gradient(120deg, rgba(180, 92, 255, .5), transparent 32%, transparent 68%, rgba(239, 91, 121, .42)) border-box;
+            opacity: .7;
             content: "";
-            animation: kk-player-orbit 14s linear infinite;
+            pointer-events: none;
+            animation: kk-player-border-shift 10s ease-in-out infinite alternate;
         }
         .kk-player-glow {
             position: absolute;
@@ -214,6 +218,7 @@
             width: 100%;
             height: auto;
             aspect-ratio: 16 / 9;
+            overflow: visible !important;
             border-radius: 16px;
             background: #07090f;
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07);
@@ -252,7 +257,7 @@
             background: rgba(10, 13, 24, .84);
             box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
             backdrop-filter: blur(16px);
-            overflow: visible;
+            overflow: visible !important;
         }
         .kk-player-shell .video-js .vjs-audio-button,
         .kk-player-shell .video-js .vjs-subs-caps-button,
@@ -485,7 +490,14 @@
             place-items: center;
             border-radius: 10px;
             background: rgba(255, 255, 255, .1);
-            font-size: 19px;
+            overflow: hidden;
+        }
+        .kk-track-center__flag img {
+            display: block;
+            width: 24px;
+            height: 18px;
+            object-fit: cover;
+            border-radius: 2px;
         }
         .kk-track-center__option-copy {
             display: grid;
@@ -580,7 +592,10 @@
             border-radius: 50%;
             background: rgba(255, 255, 255, .65);
         }
-        @keyframes kk-player-orbit { to { transform: rotate(360deg); } }
+        @keyframes kk-player-border-shift {
+            0% { opacity: .42; filter: hue-rotate(0deg); }
+            100% { opacity: .78; filter: hue-rotate(18deg); }
+        }
         @keyframes kk-player-pulse { 50% { opacity: .35; transform: scale(.7); } }
         @media (max-width: 575px) {
             .kk-player-shell { padding: 6px; border-radius: 16px; }

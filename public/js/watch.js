@@ -105,22 +105,22 @@
     }
 
     var languageMeta = {
-        en: ['🇬🇧', 'English', 'Original audio'],
-        'en-ad': ['🇬🇧', 'English', 'Audio description'],
-        fr: ['🇫🇷', 'Français', 'Audio original'],
-        'fr-ad': ['🇫🇷', 'Français', 'Audio description'],
-        tr: ['🇹🇷', 'Türkçe', 'Altyazı'],
-        id: ['🇮🇩', 'Indonesia', 'Altyazı'],
-        ms: ['🇲🇾', 'Melayu', 'Altyazı'],
-        'pt-br': ['🇧🇷', 'Português (Brasil)', 'Altyazı'],
-        'zh-cmn': ['🇨🇳', '普通话 (Mandarin)', 'Altyazı'],
-        'zh-tw': ['🇹🇼', '國語 (Taiwanese Mandarin)', 'Altyazı'],
-        uk: ['🇺🇦', 'Українська', 'Forced subtitles']
+        en: ['gb', 'English', 'Original audio'],
+        'en-ad': ['gb', 'English', 'Audio description'],
+        fr: ['fr', 'Français', 'Audio original'],
+        'fr-ad': ['fr', 'Français', 'Audio description'],
+        tr: ['tr', 'Türkçe', 'Altyazı'],
+        id: ['id', 'Indonesia', 'Altyazı'],
+        ms: ['my', 'Melayu', 'Altyazı'],
+        'pt-br': ['br', 'Português (Brasil)', 'Altyazı'],
+        'zh-cmn': ['cn', '普通话 (Mandarin)', 'Altyazı'],
+        'zh-tw': ['tw', '國語 (Taiwanese Mandarin)', 'Altyazı'],
+        uk: ['ua', 'Українська', 'Forced subtitles']
     };
 
     function trackLabel(language, fallback, type) {
-        var metadata = languageMeta[(language || '').toLowerCase()] || ['🌐', fallback || 'Language', type];
-        return metadata[0] + ' ' + metadata[1] + ' · ' + (type || metadata[2]);
+        var metadata = languageMeta[(language || '').toLowerCase()] || ['un', fallback || 'Language', type];
+        return metadata[1] + ' · ' + (type || metadata[2]);
     }
 
     function trackDescription(language, type) {
@@ -214,7 +214,7 @@
             var language = (track.language || '').toLowerCase();
             var metadata = languageMeta[language];
             return {
-                flag: metadata ? metadata[0] : '🌐',
+                flagCode: metadata ? metadata[0] : 'un',
                 title: metadata ? metadata[1] : (track.label || language || 'Language'),
                 description: trackDescription(language, type)
             };
@@ -230,7 +230,12 @@
 
             var flag = document.createElement('span');
             flag.className = 'kk-track-center__flag';
-            flag.textContent = details.flag;
+            var flagImage = document.createElement('img');
+            flagImage.src = 'https://flagcdn.com/32x24/' + details.flagCode + '.png';
+            flagImage.alt = '';
+            flagImage.loading = 'lazy';
+            flagImage.setAttribute('aria-hidden', 'true');
+            flag.appendChild(flagImage);
             flag.setAttribute('aria-hidden', 'true');
 
             var copy = document.createElement('span');
@@ -285,7 +290,7 @@
 
             subtitleList.textContent = '';
             subtitleList.appendChild(createOption({
-                flag: '✕',
+                flagCode: 'un',
                 title: 'Kapalı',
                 description: 'Altyazı gösterme'
             }, !selectedSubtitle, function () {
