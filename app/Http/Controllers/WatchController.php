@@ -25,7 +25,7 @@ class WatchController extends Controller
             ->where('isspecial', 'false')
             ->where('isclip', 'false')
             ->where('visible', true)
-            ->orderBy('episode')
+            ->orderByRaw('CAST(episode AS UNSIGNED) ASC')
             ->get();
         $watched = null;
         if (auth()->check()) {
@@ -116,7 +116,7 @@ class WatchController extends Controller
             ->where('seasonid', $seasonid)
             ->where('isspecial', 'true')
             ->where('isclip', 'false')
-            ->orderBy('episode')
+            ->orderByRaw('CAST(episode AS UNSIGNED) ASC')
             ->get();
         $watched = null;
         if (auth()->check()) {
