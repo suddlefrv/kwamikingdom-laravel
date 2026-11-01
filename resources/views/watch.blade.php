@@ -153,6 +153,9 @@
             background: linear-gradient(145deg, rgba(31, 24, 48, .96), rgba(10, 14, 24, .98));
             box-shadow: 0 24px 70px rgba(0, 0, 0, .42), 0 0 0 1px rgba(121, 19, 172, .12);
         }
+        .kk-player-shell.has-track-panel {
+            z-index: 20;
+        }
         .kk-player-shell::before {
             position: absolute;
             z-index: -1;
@@ -339,6 +342,7 @@
             right: 0;
             bottom: calc(100% + 10px);
             display: none;
+            z-index: 1000;
             width: min(360px, calc(100vw - 36px));
             box-sizing: border-box;
             overflow: hidden;
@@ -613,9 +617,13 @@
                 min-width: 40px;
             }
             .kk-track-center__panel {
-                right: -4px;
-                width: min(320px, calc(100vw - 20px));
-                max-height: calc(100% - 20px);
+                position: fixed;
+                right: max(10px, env(safe-area-inset-right));
+                bottom: calc(54px + env(safe-area-inset-bottom));
+                left: max(10px, env(safe-area-inset-left));
+                width: auto;
+                max-height: min(70vh, 420px);
+                z-index: 1000;
             }
             .kk-track-center__list {
                 max-height: min(48vh, 300px);
@@ -624,6 +632,15 @@
         .cokaciktim-dimensions {
             width: 100% !important;
             height: auto !important;
+        }
+        .kk-player-shell .kk-native-video {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            border-radius: 16px;
+            background: #07090f;
+            object-fit: contain;
         }
         .watch-synopsis-hero {
             max-width: 760px;
@@ -971,7 +988,7 @@
     <script src="https://cdn.sc.gl/videojs-hotkeys/latest/videojs.hotkeys.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/videojs-mobile-ui@1.1.1/dist/videojs-mobile-ui.min.js"></script>
     <script src="https://unpkg.com/videojs-sprite-thumbnails@2.2.1/dist/videojs-sprite-thumbnails.min.js"></script>
-    <script src="{{ asset('js/watch.js') }}" defer></script>
+    <script src="{{ asset('js/watch.js') }}?v=20261101" defer></script>
     <style>
         .kk-share-popup {
             width: min(520px, calc(100% - 28px)) !important;

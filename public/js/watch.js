@@ -162,6 +162,9 @@
 
         function setOpen(open) {
             center.classList.toggle('is-open', open);
+            if (playerShell) {
+                playerShell.classList.toggle('has-track-panel', open);
+            }
             trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
             panel.hidden = !open;
         }
@@ -344,6 +347,8 @@
             return;
         }
 
+        var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent)
+            || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
         var sourceResponse = await fetch(config.dataset.sourceUrl, {
             headers: { Accept: 'application/json' },
             credentials: 'same-origin',
@@ -357,12 +362,56 @@
             throw new Error('Video source payload is invalid.');
         }
         var poster = videoElement.dataset.poster;
+        var useNativeHls = isIOS;
+        var playbackSource = source;
+        var seasonSourceMatch = source.match(/\/s(6|7)\/([^/]+)\/master\.m3u8$/);
+        if (useNativeHls && seasonSourceMatch) {
+            playbackSource = seasonSourceMatch[1] === '6'
+                ? source.replace(/\/master\.m3u8$/, '/video/variant_1.m3u8')
+                : source.replace(/\/master\.m3u8$/, '/video/' + seasonSourceMatch[2] + '.m3u8');
+        }
+        var useNativeElement = useNativeHls && Boolean(seasonSourceMatch);
+        if (useNativeElement) {
+            videoElement.className = 'kk-native-video';
+            videoElement.controls = true;
+            videoElement.preload = 'auto';
+            videoElement.playsInline = true;
+            videoElement.setAttribute('webkit-playsinline', '');
+            videoElement.poster = poster;
+            videoElement.src = playbackSource;
+            videoElement.load();
+            fetch(source, { credentials: 'omit', cache: 'no-store' }).then(function (response) {
+                if (!response.ok) {
+                    throw new Error('Master playlist subtitles could not be loaded.');
+                }
+                return response.text();
+            }).then(function (playlist) {
+                playlist.split(/\r?\n/).filter(function (line) {
+                    return line.indexOf('#EXT-X-MEDIA:') === 0 && line.indexOf('TYPE=SUBTITLES') !== -1;
+                }).forEach(function (line) {
+                    var attributes = parsePlaylistAttributes(line.slice('#EXT-X-MEDIA:'.length));
+                    if (!attributes.URI) {
+                        return;
+                    }
+                    var track = document.createElement('track');
+                    track.kind = 'subtitles';
+                    track.src = new URL(attributes.URI, source).toString();
+                    track.srclang = attributes.LANGUAGE || '';
+                    track.label = attributes.NAME || attributes.LANGUAGE || 'Subtitle';
+                    track.default = attributes.DEFAULT === 'YES';
+                    videoElement.appendChild(track);
+                });
+            }).catch(function (error) {
+                console.error('Native playlist subtitle tracks could not be added:', error);
+            });
+            return;
+        }
         var player = window.videojs('cokaciktim', {
             html5: {
-                vhs: { overrideNative: true },
-                nativeAudioTracks: false,
-                nativeVideoTracks: false,
-                nativeTextTracks: false
+                vhs: { overrideNative: !useNativeHls },
+                nativeAudioTracks: useNativeHls,
+                nativeVideoTracks: useNativeHls,
+                nativeTextTracks: useNativeHls
             },
             controlBar: {
                 skipButtons: { backward: 10, forward: 10 }
@@ -375,11 +424,18 @@
         player.textTracks().addEventListener('addtrack', function (event) {
             var track = event.track;
             if (track && (track.kind === 'subtitles' || track.kind === 'captions')) {
-                track.mode = 'hidden';
+                if (!useNativeHls) {
+                    track.mode = 'hidden';
+                }
+                trackCenter.refresh();
             }
         });
 
-        player.src({ src: source, type: 'application/x-mpegURL', withCredentials: false });
+        player.src({
+            src: playbackSource,
+            type: useNativeHls ? 'application/vnd.apple.mpegurl' : 'application/x-mpegURL',
+            withCredentials: false
+        });
         player.poster(poster);
         player.controls(true);
         player.preload('auto');
@@ -406,11 +462,11 @@
         }
 
         fetch(source, { credentials: 'omit', cache: 'no-store' }).then(function (response) {
-            if (!response.ok) {
-                throw new Error('Master playlist subtitles could not be loaded.');
-            }
-            return response.text();
-        }).then(function (playlist) {
+                if (!response.ok) {
+                    throw new Error('Master playlist subtitles could not be loaded.');
+                }
+                return response.text();
+            }).then(function (playlist) {
             var subtitleTracks = playlist.split(/\r?\n/).filter(function (line) {
                 return line.indexOf('#EXT-X-MEDIA:') === 0 && line.indexOf('TYPE=SUBTITLES') !== -1;
             }).map(function (line) {
@@ -424,24 +480,29 @@
 
             function addSubtitleTracks() {
                 clearSubtitleTracks();
-                clearNativeSubtitleTracks();
                 subtitleTracks.forEach(function (track) {
-                    player.addRemoteTextTrack({
+                    var remoteTrack = player.addRemoteTextTrack({
                         kind: 'subtitles',
                         src: track.src,
                         srclang: track.srclang,
                         label: trackLabel(track.srclang, track.label, trackDescription(track.srclang, 'Altyazı')),
                         default: false
                     }, false);
+                    if (remoteTrack && remoteTrack.track) {
+                        remoteTrack.track.mode = 'disabled';
+                    }
                 });
                 trackCenter.refresh();
             }
 
             player.one('loadedmetadata', addSubtitleTracks);
             window.setTimeout(addSubtitleTracks, 2000);
-        }).catch(function (error) {
+            if (player.readyState() >= 1) {
+                addSubtitleTracks();
+            }
+            }).catch(function (error) {
             console.error('Playlist subtitle tracks could not be added:', error);
-        });
+            });
         player.on('loadedmetadata', function () {
             decorateAudioTracks(player);
             window.setTimeout(function () { decorateAudioTracks(player); }, 500);
