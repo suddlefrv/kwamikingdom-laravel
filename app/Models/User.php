@@ -49,6 +49,24 @@ class User extends Authenticatable
 
     const CREATED_AT = 'created';
     const UPDATED_AT = 'lastupdate';
+
+    /**
+     * Normalize legacy role names before permission checks.
+     */
+    public function getPermissionAttribute($value): int
+    {
+        if (is_numeric($value)) {
+            return (int) $value;
+        }
+
+        return match (strtolower(trim((string) $value))) {
+            'admin', 'administrator' => 3,
+            'editor', 'authorized' => 2,
+            'moderator', 'comment_moderator' => 1,
+            default => 0,
+        };
+    }
+
     public function isAdmin()
     {
         return $this->permission > 1;

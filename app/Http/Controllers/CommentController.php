@@ -8,6 +8,7 @@ use Coderflex\LaravelTurnstile\Facades\LaravelTurnstile;
 use App\Models\Comment;
 use App\Models\CommentLike;
 use App\Mail\PendingCommentNotification;
+use App\Support\CommentSpamGuard;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
@@ -24,13 +25,20 @@ class CommentController extends Controller
                 'message' => 'required|string|max:500'
             ]);
 
+            $message = trim($request->string('message')->toString());
+            if (CommentSpamGuard::isSpam($message)) {
+                return back()
+                    ->withInput()
+                    ->withErrors(['message' => 'Yorumunuz spam filtresine takıldı. Link veya tekrarlayan içerik kullanmadan tekrar deneyin.']);
+            }
+
             $email = User::find(Auth::id())->email;
 
             $comment = Comment::create([
                 'user_id' => Auth::id(),
                 'email' => $email,
                 'episodeid' => $request->episode_id,
-                'content' => $request->message,
+                'content' => $message,
                 'status' => 0,
             ]);
 
@@ -40,6 +48,7 @@ class CommentController extends Controller
         } else {
             return back()->with('comment_success', json_encode($response));
         }
+
     }
 
     private function notifyAdmins(Comment $comment): void

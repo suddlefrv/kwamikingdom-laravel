@@ -11,10 +11,11 @@
             $pageDescription = \Illuminate\Support\Str::limit(trim(strip_tags(getDescBro())), 160, '');
             $canonicalUrl = url()->current();
             $socialImage = asset('img/fav.png');
+            $locale = str_replace('_', '-', app()->getLocale());
         @endphp
         <title>{{ $pageTitle }}</title>
         <meta name="description" content="{{ $pageDescription }}">
-        <meta name="robots" content="{{ request()->routeIs('profile.*', 'dashboard', 'login*', 'register', 'password.*', 'verification.*') ? 'noindex, nofollow' : 'index, follow' }}">
+        <meta name="robots" content="{{ request()->routeIs('profile.*', 'dashboard', 'login*', 'register', 'password.*', 'verification.*', 'admin.*') ? 'noindex, nofollow' : 'index, follow' }}">
         <link rel="canonical" href="{{ $canonicalUrl }}">
 
         <!-- Fonts -->
@@ -28,11 +29,14 @@
         <meta property="og:image:type" content="image/png">
         <meta property="og:image:width" content="1200">
         <meta property="og:image:height" content="630">
+        <meta property="og:site_name" content="{{ seoBrand() }}">
+        <meta property="og:locale" content="{{ $locale }}">
         <meta name="twitter:site" content="TheMiraculous">
         <meta name="twitter:title" content="{{ $pageTitle }}">
         <meta name="twitter:description" content="{{ $pageDescription }}">
         <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:image:src" content="{{ $socialImage }}">
+        <meta name="twitter:image:alt" content="{{ $pageTitle }}">
         <meta name="theme-color" content="#a855f7">
 
         <link rel="dns-prefetch" href="//cdn.jsdelivr.net">
@@ -101,6 +105,7 @@ n.parentNode.insertBefore(s, n);
         <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
         <link rel="stylesheet" href="{{ asset('css/main.css') }}">
         <link rel="stylesheet" href="{{ asset('css/theme-widgets.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/miraculous-identity.css') }}">
         <link rel="stylesheet" href="{{ asset('fa/css/all.css') }}" />
         <link rel="icon" type="image/png" href="{{ asset('img/fav.png') }}" sizes="32x32">
         <link rel="apple-touch-icon" href="{{ asset('img/fav.png') }}">

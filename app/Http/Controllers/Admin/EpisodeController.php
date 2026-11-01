@@ -48,6 +48,7 @@ class EpisodeController extends Controller
             'seasonid', 'heading', 'episode', 'videosource',
             'releasedate', 'episodelong', 'isspecial', 'thumbnail', 'sypnosis'
         ]));
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.episodes.edit', $episode->id)
             ->with('success', 'Bölüm başarıyla güncellendi.');
@@ -78,6 +79,7 @@ class EpisodeController extends Controller
             'sypnosis' => $request->sypnosis,
             'thumbnail' => $request->thumbnail
         ]);
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.episodes.index')->with('success', 'Bölüm başarıyla eklendi.');
     }
@@ -86,6 +88,7 @@ class EpisodeController extends Controller
     {
         $episode = Episode::findOrFail($id);
         $episode->delete();
+        forgetPublicContentCaches();
 
         return redirect()
             ->route('admin.episodes.index')

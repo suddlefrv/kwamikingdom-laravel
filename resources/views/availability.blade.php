@@ -10,20 +10,19 @@
                 </div>
                 <h1>{{ __('account.pages.availability_title') }}</h1>
                 <p>
-                    Check which episodes currently have a video source configured on the Kwami Kingdom CDN.
-                    Availability is read directly from the episode catalog.
+                    {{ __('account.pages.availability_description') }}
                 </p>
                 <div class="kk-info-hero__meta">
-                    <span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ $completed }} CDN available</span>
-                    <span><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> {{ $missing }} unavailable</span>
-                    <span><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> {{ $percent }}% available</span>
+                    <span><i class="fa-solid fa-circle-check" aria-hidden="true"></i> {{ $completed }} {{ __('account.pages.cdn_available') }}</span>
+                    <span><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> {{ $missing }} {{ __('account.pages.unavailable') }}</span>
+                    <span><i class="fa-solid fa-chart-pie" aria-hidden="true"></i> {{ $percent }}% {{ __('account.pages.available') }}</span>
                 </div>
             </section>
 
             <section class="kk-availability-summary kk-panel" aria-label="Availability overview">
                 <div>
                     <span class="kk-availability-summary__label">{{ __('account.pages.cdn_availability') }}</span>
-                    <strong>{{ $completed }} <small>/ {{ $total }} episodes</small></strong>
+                    <strong>{{ $completed }} <small>/ {{ $total }} {{ __('messages.words.episodes') }}</small></strong>
                 </div>
                 <div class="kk-availability-summary__bar" role="progressbar"
                      aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100"

@@ -15,6 +15,7 @@
     </style>
     <link rel="stylesheet" href="{{asset('admin/libraries/css/select2.min.css')}}">
     <link rel="stylesheet" href="{{asset('admin/libraries/css/admin.css')}}">
+    <link rel="stylesheet" href="{{ asset('css/miraculous-identity.css') }}">
     <link rel="stylesheet" href="//cdn.datatables.net/2.1.3/css/dataTables.dataTables.min.css">
     <script src="{{asset('admin/libraries/js/jquery-3.5.1.min.js')}}"></script>
     <script src="{{asset('admin/libraries/js/ajaxlar.js')}}"></script>
@@ -37,7 +38,7 @@
         }
     </style>
     <!-- Favicons -->
-    <meta name="description" content="">
+    <meta name="description" content="Kwami Kingdom yönetim paneli">
     <meta name="keywords" content="">
     <meta name="author" content="Polemic">
     <title>Kwami Kingdom - Admin</title>
@@ -47,11 +48,11 @@
 <header class="header">
     <div class="header__content">
         <!-- header logo -->
-        <a href="/admin/dashboard" class="header__logo" aria-label="Kwami Kingdom yönetim paneli">
+        <a href="{{ auth()->user()->permission >= 1 ? route('admin.dashboard') : route('admin.comments.index') }}" class="header__logo" aria-label="Kwami Kingdom yönetim paneli">
             <img src="{{asset('img/kwamik.png')}}" alt="Kwami Kingdom">
         </a>
         <!-- header menu btn -->
-        <button class="header__btn" type="button" aria-label="Menüyü aç veya kapat" aria-expanded="false">
+        <button class="header__btn" type="button" aria-label="Menüyü aç veya kapat" aria-controls="admin-sidebar" aria-expanded="false">
             <span></span>
             <span></span>
             <span></span>
@@ -59,9 +60,9 @@
     </div>
 </header>
 
-<div class="sidebar">
+<div class="sidebar" id="admin-sidebar">
     <!-- sidebar logo -->
-    <a href="/admin/dashboard" class="sidebar__logo" aria-label="Kontrol paneline git">
+    <a href="{{ auth()->user()->permission >= 1 ? route('admin.dashboard') : route('admin.comments.index') }}" class="sidebar__logo" aria-label="Kontrol paneline git">
         <img src="{{asset('img/kwamik.png')}}" alt="Kwami Kingdom">
     </a>
 
@@ -78,13 +79,16 @@
 
     <!-- sidebar nav -->
     <ul class="sidebar__nav">
+        @if(auth()->user()->permission >= 1)
         <li class="sidebar__nav-item">
             <a href="/admin/dashboard" class="sidebar__nav-link {{ isPageActive('admin.dashboard') ? 'sidebar__nav-link--active' : '' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20,8h0L14,2.74a3,3,0,0,0-4,0L4,8a3,3,0,0,0-1,2.26V19a3,3,0,0,0,3,3H18a3,3,0,0,0,3-3V10.25A3,3,0,0,0,20,8ZM14,20H10V15a1,1,0,0,1,1-1h2a1,1,0,0,1,1,1Zm5-1a1,1,0,0,1-1,1H16V15a3,3,0,0,0-3-3H11a3,3,0,0,0-3,3v5H6a1,1,0,0,1-1-1V10.25a1,1,0,0,1,.34-.75l6-5.25a1,1,0,0,1,1.32,0l6,5.25a1,1,0,0,1,.34.75Z"/></svg>
                 <span>Kontrol Paneli</span>
             </a>
         </li>
+        @endif
 
+        @if(auth()->user()->permission >= 2)
         <li class="sidebar__nav-item">
             <a data-toggle="collapse" href="#seasons" role="button" aria-expanded="{{ request()->routeIs('admin.seasons.*') ? 'true' : 'false' }}" class="sidebar__nav-link {{ request()->routeIs('admin.seasons.*') ? 'sidebar__nav-link--active' : '' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10,13H3a1,1,0,0,0-1,1v7a1,1,0,0,0,1,1h7a1,1,0,0,0,1-1V14A1,1,0,0,0,10,13ZM9,20H4V15H9ZM21,2H14a1,1,0,0,0-1,1v7a1,1,0,0,0,1,1h7a1,1,0,0,0,1-1V3A1,1,0,0,0,21,2ZM20,9H15V4h5Zm1,4H14a1,1,0,0,0-1,1v7a1,1,0,0,0,1,1h7a1,1,0,0,0,1-1V14A1,1,0,0,0,21,13Zm-1,7H15V15h5ZM10,2H3A1,1,0,0,0,2,3v7a1,1,0,0,0,1,1h7a1,1,0,0,0,1-1V3A1,1,0,0,0,10,2ZM9,9H4V4H9Z"/></svg> <span>Sezonlar</span> <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17,9.17a1,1,0,0,0-1.41,0L12,12.71,8.46,9.17a1,1,0,0,0-1.41,0,1,1,0,0,0,0,1.42l4.24,4.24a1,1,0,0,0,1.42,0L17,10.59A1,1,0,0,0,17,9.17Z"/></svg>
@@ -94,7 +98,9 @@
                 <li><a href="{{ route('admin.seasons.create') }}" class="{{ request()->routeIs('admin.seasons.create') ? 'active' : '' }}">Sezon Ekle</a></li>
             </ul>
         </li>
+        @endif
 
+        @if(auth()->user()->permission >= 2)
         <li class="sidebar__nav-item">
             <a data-toggle="collapse" href="#episodes" role="button" aria-expanded="{{ isPageActive('episode') ? 'true' : 'false' }}" class="sidebar__nav-link {{ isPageActive('episode') ? 'sidebar__nav-link--active' : '' }}">
                 <svg viewBox="0 -2 32 32" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
@@ -112,14 +118,18 @@
                 <li><a href="/admin/episodes/add">Bölüm Ekle</a></li>
             </ul>
         </li>
+        @endif
 
+        @if(auth()->user()->permission >= 3)
         <li class="sidebar__nav-item">
             <a href="/admin/users" class="sidebar__nav-link {{ isPageActive('admin.users') ? 'sidebar__nav-link--active' : '' }}">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12.3,12.22A4.92,4.92,0,0,0,14,8.5a5,5,0,0,0-10,0,4.92,4.92,0,0,0,1.7,3.72A8,8,0,0,0,1,19.5a1,1,0,0,0,2,0,6,6,0,0,1,12,0,1,1,0,0,0,2,0A8,8,0,0,0,12.3,12.22ZM9,11.5a3,3,0,1,1,3-3A3,3,0,0,1,9,11.5Zm9.74.32A5,5,0,0,0,15,3.5a1,1,0,0,0,0,2,3,3,0,0,1,3,3,3,3,0,0,1-1.5,2.59,1,1,0,0,0-.5.84,1,1,0,0,0,.45.86l.39.26.13.07a7,7,0,0,1,4,6.38,1,1,0,0,0,2,0A9,9,0,0,0,18.74,11.82Z"/>
                 </svg> <span>Kullanıcılar</span>
             </a>
         </li>
+        @endif
 
+        @if(auth()->user()->permission >= 2)
         <li class="sidebar__nav-item">
             <a data-toggle="collapse" href="#shorts" role="button" aria-expanded="{{ request()->routeIs('admin.shorts.*') ? 'true' : 'false' }}" class="sidebar__nav-link {{ request()->routeIs('admin.shorts.*') ? 'sidebar__nav-link--active' : '' }}">
                 <i class="fa-solid fa-mobile-screen-button"></i> <span>Shorts</span>
@@ -129,6 +139,7 @@
                 <li><a href="{{ route('admin.shorts.create') }}">Shorts ekle</a></li>
             </ul>
         </li>
+        @endif
 
         <li class="sidebar__nav-item">
             <a href="/admin/comments" class="sidebar__nav-link {{ isPageActive('comment') ? 'sidebar__nav-link--active' : '' }}">
@@ -136,6 +147,7 @@
             </a>
         </li>
 
+        @if(auth()->user()->permission >= 3)
         <li class="sidebar__nav-item">
             <a href="{{ route('admin.maintenance.edit') }}" class="sidebar__nav-link {{ request()->routeIs('admin.maintenance.*') ? 'sidebar__nav-link--active' : '' }}">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.7 19.3 14.6 12.2a6.5 6.5 0 0 0-8.3-8.3l3.2 3.2-2.4 2.4-3.2-3.2a6.5 6.5 0 0 0 8.3 8.3l7.1 7.1a1.7 1.7 0 0 0 2.4-2.4ZM6.3 12.6a4.5 4.5 0 0 1-1-3.2l2.1 2.1a1 1 0 0 0 1.4 0l3.8-3.8a1 1 0 0 0 0-1.4l-2.1-2.1a4.5 4.5 0 0 1 4.8 5.9l-.3.7 7.6 7.6-1 1-7.6-7.6-.7.3a4.5 4.5 0 0 1-5-1.5Z"/></svg>
@@ -148,6 +160,7 @@
                 <span>Yayın Takvimi</span>
             </a>
         </li>
+        @endif
 
         <li class="sidebar__nav-item">
             <a href="/" class="sidebar__nav-link">

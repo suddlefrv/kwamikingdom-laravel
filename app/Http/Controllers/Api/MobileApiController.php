@@ -13,6 +13,7 @@ use App\Models\Season;
 use App\Models\User;
 use App\Models\WatchedEpisode;
 use App\Mail\PendingCommentNotification;
+use App\Support\CommentSpamGuard;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -205,6 +206,7 @@ class MobileApiController extends Controller
         $data = $request->validate([
             'message' => ['required', 'string', 'max:500'],
         ]);
+        abort_unless(!CommentSpamGuard::isSpam($data['message']), 422, 'Comment rejected by spam filter.');
 
         $user = $request->user();
         $comment = Comment::create([

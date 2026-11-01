@@ -41,6 +41,7 @@ class SeasonController extends Controller
         ]);
 
         Season::create($validated);
+        forgetPublicContentCaches();
 
         return redirect()
             ->route('admin.seasons.index')
@@ -61,6 +62,7 @@ class SeasonController extends Controller
         ]);
 
         $season->update($validated);
+        forgetPublicContentCaches();
 
         return redirect()
             ->route('admin.seasons.index')

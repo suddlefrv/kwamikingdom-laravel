@@ -5,8 +5,8 @@
     @php
         $isSpecial = $type === 'special';
         $posterPath = $isSpecial
-            ? asset("episodes/specials/{$episode->episode}.png")
-            : asset("episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}.png");
+            ? optimizedAsset("episodes/specials/{$episode->episode}.png")
+            : optimizedAsset("episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}.png");
 
     @endphp
     <style>
@@ -848,7 +848,7 @@
                         <section class="kk-watch-hero">
                             <div class="kk-watch-hero__backdrop" aria-hidden="true"></div>
                             <div class="kk-watch-poster">
-                                <img src="{{ $posterPath }}" alt="{{ getEpName($episode->videosource, $season->seasonorj) }}" loading="eager">
+                                <img src="{{ $posterPath }}" alt="{{ getEpName($episode->videosource, $season->seasonorj) }}" loading="eager" fetchpriority="high" decoding="async" width="640" height="360">
                             </div>
                             <div class="kk-watch-hero__content">
                                 <span class="kk-watch-eyebrow"><i class="fa-solid fa-circle"></i> Kwami Kingdom episode</span>
@@ -945,8 +945,8 @@
                             @foreach($seasonEpisodes as $seasonEpisode)
                                 @php
                                     $episodePoster = $isSpecial
-                                        ? asset("episodes/specials/{$seasonEpisode->episode}.png")
-                                        : asset("episodes/{$season->seasonorj}{$seasonEpisode->episode}/{$season->seasonorj}{$seasonEpisode->episode}.png");
+                                        ? optimizedAsset("episodes/specials/{$seasonEpisode->episode}.png")
+                                        : optimizedAsset("episodes/{$season->seasonorj}{$seasonEpisode->episode}/{$season->seasonorj}{$seasonEpisode->episode}.png");
                                     $episodeUrl = $isSpecial
                                         ? route('watch.special', [$season->id, $seasonEpisode->id])
                                         : route('watch.normal', [$season->id, $seasonEpisode->id, $seasonEpisode->episode]);
@@ -954,7 +954,7 @@
                                 @endphp
                                 <a class="season-episode-card {{ $isCurrentEpisode ? 'is-current' : '' }}" href="{{ $episodeUrl }}" @if($isCurrentEpisode) aria-current="page" @endif>
                                     <div class="season-episode-card__poster">
-                                        <img src="{{ $episodePoster }}" alt="{{ __('messages.words.episode') }} {{ $seasonEpisode->episode }}" loading="lazy">
+                                        <img src="{{ $episodePoster }}" alt="{{ __('messages.words.episode') }} {{ $seasonEpisode->episode }}" loading="lazy" decoding="async" width="160" height="90">
                                         <span class="season-episode-card__play"><i class="fa-solid fa-play"></i></span>
                                         @if($isCurrentEpisode)<span class="season-episode-card__current">{{ __('messages.words.currentepisode') }}</span>@endif
                                     </div>

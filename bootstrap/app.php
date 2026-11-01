@@ -19,9 +19,13 @@ return Application::configure(basePath: dirname(__DIR__))
             \Illuminate\View\Middleware\ShareErrorsFromSession::class,
             \App\Http\Middleware\SetLocaleFromSession::class, // BURAYA BİZİMİ EKLİYORUZ
             \App\Http\Middleware\MaintenanceMode::class,
+            \App\Http\Middleware\SecurityHeaders::class,
+            \App\Http\Middleware\TrackActiveVisitor::class,
         ]);
         $middleware->alias([
             'is_admin' => \App\Http\Middleware\IsAdmin::class,
+            'is_comment_moderator' => \App\Http\Middleware\IsCommentModerator::class,
+            'is_super_admin' => \App\Http\Middleware\IsSuperAdmin::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

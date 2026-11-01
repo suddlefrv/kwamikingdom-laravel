@@ -139,6 +139,26 @@ if (!function_exists('seoBrand')) {
             return DB::table('settings')->where('id', 1)->value('seotitle') ?? 'Kwami Kingdom';
         })) ?: 'Kwami Kingdom';
     }
+
+}
+
+if (!function_exists('forgetPublicContentCaches')) {
+    function forgetPublicContentCaches(): void
+    {
+        Cache::forget('seo.sitemap');
+        Cache::forget('view.footer_seasons');
+        Cache::forget('view.seasons');
+    }
+
+    if (!function_exists('optimizedAsset')) {
+        function optimizedAsset(string $path): string
+        {
+            $extension = pathinfo(parse_url($path, PHP_URL_PATH) ?: '', PATHINFO_EXTENSION);
+            $webpPath = $extension === '' ? $path . '.webp' : substr($path, 0, -strlen($extension)) . 'webp';
+
+            return file_exists(public_path($webpPath)) ? asset($webpPath) : asset($path);
+        }
+    }
 }
 
 if (!function_exists('seoLimit')) {

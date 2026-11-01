@@ -64,6 +64,37 @@
                     </div>
                 </section>
             </div>
+            <div class="col-12">
+                <section class="dashbox active-visitors" aria-labelledby="active-visitors-title">
+                    <div class="dashbox__title">
+                        <div>
+                            <h3 id="active-visitors-title">
+                                <span class="active-visitors__dot" aria-hidden="true"></span>
+                                Şu an aktif ziyaretçiler
+                            </h3>
+                            <p class="active-visitors__hint">Son 5 dakika içindeki oturumlar · ülke bilgisi tahminidir</p>
+                        </div>
+                        <strong class="active-visitors__total">{{ $activeVisitors->sum('visitors') }}</strong>
+                    </div>
+                    <div class="active-visitors__chart" role="list" aria-label="Ülkelere göre aktif ziyaretçiler">
+                        @forelse($activeVisitors as $visitor)
+                            @php
+                                $maxVisitors = max(1, (int) $activeVisitors->max('visitors'));
+                                $countryName = $visitor->country_code === 'UN' ? 'Bilinmeyen ülke' : $visitor->country_code;
+                                $width = round(((int) $visitor->visitors / $maxVisitors) * 100);
+                            @endphp
+                            <div class="active-visitors__row" role="listitem" title="{{ $countryName }}: {{ $visitor->visitors }} aktif ziyaretçi">
+                                <span class="active-visitors__country">{{ $countryName }}</span>
+                                <span class="active-visitors__bar" aria-hidden="true"><i style="width: {{ $width }}%"></i></span>
+                                <strong>{{ $visitor->visitors }}</strong>
+                                <span class="active-visitors__tooltip" role="tooltip">{{ $countryName }} · {{ $visitor->visitors }} aktif</span>
+                            </div>
+                        @empty
+                            <p class="active-visitors__empty">Şu anda aktif ziyaretçi görünmüyor.</p>
+                        @endforelse
+                    </div>
+                </section>
+            </div>
             <div class="col-12 col-xl-6">
                 <div class="dashbox">
                     <div class="dashbox__title">

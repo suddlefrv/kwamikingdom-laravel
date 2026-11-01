@@ -13,7 +13,9 @@ class SeoController extends Controller
     {
         $body = "User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /account\nDisallow: /login\nDisallow: /register\nDisallow: /api/\n\nSitemap: ".url('/sitemap.xml')."\n";
 
-        return response($body, 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+        return response($body, 200)
+            ->header('Content-Type', 'text/plain; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=3600');
     }
 
     public function sitemap(): Response
@@ -85,6 +87,8 @@ class SeoController extends Controller
             return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.$entries.'</urlset>';
         });
 
-        return response($xml, 200)->header('Content-Type', 'application/xml; charset=UTF-8');
+        return response($xml, 200)
+            ->header('Content-Type', 'application/xml; charset=UTF-8')
+            ->header('Cache-Control', 'public, max-age=1800');
     }
 }

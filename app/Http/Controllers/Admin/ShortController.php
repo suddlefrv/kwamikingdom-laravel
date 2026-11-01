@@ -26,6 +26,7 @@ class ShortController extends Controller
     public function store(Request $request): RedirectResponse
     {
         Short::create($this->validated($request));
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.shorts.index')->with('success', 'Shorts içeriği eklendi.');
     }
@@ -39,6 +40,7 @@ class ShortController extends Controller
     {
         $data = $this->validated($request, $short);
         $short->update($data);
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.shorts.index')->with('success', 'Shorts içeriği güncellendi.');
     }
@@ -48,6 +50,7 @@ class ShortController extends Controller
         $this->deleteStoredFile($short->video_url);
         $this->deleteStoredFile($short->thumbnail_url);
         $short->delete();
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.shorts.index')->with('success', 'Shorts içeriği silindi.');
     }

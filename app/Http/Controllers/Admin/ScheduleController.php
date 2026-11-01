@@ -28,6 +28,7 @@ class ScheduleController extends Controller
     public function store(Request $request): RedirectResponse
     {
         HomepageScheduleItem::create($this->validated($request));
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.schedule.index')->with('success', 'Yayın planı oluşturuldu.');
     }
@@ -42,6 +43,7 @@ class ScheduleController extends Controller
     public function update(Request $request, int $schedule): RedirectResponse
     {
         HomepageScheduleItem::findOrFail($schedule)->update($this->validated($request));
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.schedule.index')->with('success', 'Yayın planı güncellendi.');
     }
@@ -49,6 +51,7 @@ class ScheduleController extends Controller
     public function destroy(int $schedule): RedirectResponse
     {
         HomepageScheduleItem::findOrFail($schedule)->delete();
+        forgetPublicContentCaches();
 
         return redirect()->route('admin.schedule.index')->with('success', 'Yayın planı silindi.');
     }

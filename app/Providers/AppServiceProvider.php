@@ -8,11 +8,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
 
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +32,16 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Lang::handleMissingKeysUsing(function (string $key, array $replace, ?string $locale, bool $fallback): ?string {
+            if (($locale ?: config('app.locale')) === 'en') {
+                return null;
+            }
+
+            $english = app('translator')->get($key, $replace, 'en');
+
+            return $english !== $key ? $english : null;
+        });
+
         RateLimiter::for('api', function ($request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
         });
@@ -50,17 +62,18 @@ class AppServiceProvider extends ServiceProvider
          *
          * **/
         View::composer('*', function ($view) {
-            $footerSeasons = DB::table('seasons')
-                ->where('maintenance', 0)
-                ->where('isspecial', 'false')
-                ->get();
+            $footerSeasons = Cache::remember('view.footer_seasons', now()->addMinutes(10), function () {
+                return DB::table('seasons')
+                    ->where('maintenance', 0)
+                    ->where('isspecial', 'false')
+                    ->orderBy('seasonorj')
+                    ->get();
+            });
 
             $view->with('footerSeasons', $footerSeasons);
         });
 
-
-
-        $seasons = DB::table("seasons")->get();
+        $seasons = Cache::remember('view.seasons', now()->addMinutes(10), fn () => DB::table('seasons')->get());
         View::share('seasons', $seasons);
         //
     }

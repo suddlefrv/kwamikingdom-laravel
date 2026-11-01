@@ -3,7 +3,7 @@
 @section('content')
     @php
         $featuredTitle = optional($featured)->display_title ?: (optional($featured)->heading ?: __('messages.words.recommended_episode'));
-        $featuredImage = optional($featured)->image ?: asset('img/kwami.png');
+        $featuredImage = optional($featured)->image ?: optimizedAsset('img/kwami.png');
         $featuredUrl = optional($featured)->watch_url ?: url('/');
         $nextAt = optional($nextDrop)->releasedate;
     @endphp
@@ -93,13 +93,13 @@
                                     ? url("watch/special/{$e->seasonid}/{$e->id}")
                                     : url("watch/{$e->seasonid}/{$e->id}/{$e->episode}");
                                 $image = ($e->isspecial == 'true')
-                                    ? asset("episodes/specials/{$e->episode}.png")
-                                    : asset("episodes/{$s->seasonorj}{$e->episode}/{$s->seasonorj}{$e->episode}.png");
+                                    ? optimizedAsset("episodes/specials/{$e->episode}.png")
+                                    : optimizedAsset("episodes/{$s->seasonorj}{$e->episode}/{$s->seasonorj}{$e->episode}.png");
                             @endphp
                             <div class="col-6 col-sm-4 col-lg-4 col-xl-4">
                                 <div class="card">
                                     <a href="{{ $link }}" class="card__cover">
-                                        <img loading="lazy" class="epID" src="{{ $image }}" alt="">
+                                        <img loading="lazy" class="epID" src="{{ $image }}" alt="{{ strip_tags($e->heading) }}" width="320" height="180" decoding="async">
                                         <p class="ep_title_index bottom-right" style="font-weight: bold;">{{ $ep->time }} / {{ $e->episodelong }}</p>
                                         <svg width="22" height="22" viewBox="0 0 22 22" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M11 1C16.5228 1 21 5.47716 21 11C21 16.5228 16.5228 21 11 21C5.47716 21 1 16.5228 1 11C1 5.47716 5.47716 1 11 1Z" stroke-linecap="round" stroke-linejoin="round"/><path fill-rule="evenodd" clip-rule="evenodd" d="M14.05 11.467c-.73.786-2.713 2.116-3.728 2.543-.162.068-.575.212-.664.214-.189.006-.371-.1-.459-.27C9.165 13.888 9.065 13.457 9.033 13.265 8.938 12.681 8.889 11.774 8.89 10.862c-.001-.957.052-1.907.158-2.485.028-.156.11-.515.134-.573.045-.108.127-.193.226-.246.076-.041.163-.063.25-.06.089.002.451.129.575.178.978.38 3.047 1.758 3.807 2.568.068.073.255.269.286.309.071.09.106.199.106.309 0 .102-.031.206-.095.293-.033.045-.224.245-.287.312Z" stroke-linecap="round" stroke-linejoin="round"/></svg>
                                     </a>
@@ -151,10 +151,10 @@
                     <div class="kk-panel kk-timeline-panel">
                         <div class="kk-timeline-heading">
                             <div>
-                                <span class="kk-calendar-eyebrow"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Upcoming releases</span>
+                                <span class="kk-calendar-eyebrow"><i class="fa-solid fa-list-check" aria-hidden="true"></i> {{ __('messages.homeui.upcoming_releases') }}</span>
                                 <strong id="kk-release-count">{{ $upcoming->count() }} {{ __('messages.homeui.schedule') }}</strong>
                             </div>
-                            <span class="kk-live-indicator"><i></i> Live updates</span>
+                            <span class="kk-live-indicator"><i></i> {{ __('messages.homeui.live_updates') }}</span>
                         </div>
                         <div class="kk-timeline" id="kk-timeline">
                         @forelse($upcoming as $item)
@@ -179,7 +179,7 @@
                         <div class="kk-calendar-empty" id="kk-calendar-empty" hidden>
                             <i class="fa-regular fa-calendar-xmark" aria-hidden="true"></i>
                             <strong>{{ __('messages.homeui.no_schedule') }}</strong>
-                            <span>Try another date to explore upcoming releases.</span>
+                            <span>{{ __('messages.homeui.try_another_date') }}</span>
                         </div>
                         </div>
                     </div>

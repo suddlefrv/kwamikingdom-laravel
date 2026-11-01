@@ -5,7 +5,7 @@
         $specialCount = $episodes->count();
         $featuredSpecial = $episodes->first();
         $heroImage = $featuredSpecial
-            ? asset('episodes/specials/' . $featuredSpecial->episode . '.png')
+            ? optimizedAsset('episodes/specials/' . $featuredSpecial->episode . '.png')
             : asset('uiy/uiy.png');
     @endphp
 
@@ -212,40 +212,40 @@
             <section class="kk-specials-hero">
                 <div class="kk-specials-hero__image" aria-hidden="true"></div>
                 <div class="kk-specials-hero__content">
-                    <span class="kk-specials-eyebrow"><i class="fa-solid fa-circle"></i> Kwami Kingdom collection</span>
+                    <span class="kk-specials-eyebrow"><i class="fa-solid fa-circle"></i> {{ __('messages.homeui.specials_collection') }}</span>
                     <h1 class="kk-specials-title">{{ getWord("specials", "pagetitle") }}</h1>
-                    <p class="kk-specials-copy">Discover the extraordinary stories, bonus adventures and special moments from the Kwami Kingdom universe.</p>
+                    <p class="kk-specials-copy">{{ __('messages.homeui.specials_description') }}</p>
                     <div class="kk-specials-stats">
-                        <span><i class="fa-solid fa-wand-magic-sparkles"></i> {{ $specialCount }} special episodes</span>
-                        <span><i class="fa-solid fa-play"></i> Watch anytime</span>
+                        <span><i class="fa-solid fa-wand-magic-sparkles"></i> {{ $specialCount }} {{ __('messages.homeui.special_episode_count') }}</span>
+                        <span><i class="fa-solid fa-play"></i> {{ __('messages.homeui.watch_anytime') }}</span>
                     </div>
                 </div>
             </section>
 
             <div class="kk-specials-heading">
                 <div>
-                    <h2>Special episodes</h2>
-                    <p>Unique stories outside the regular season journey.</p>
+                    <h2>{{ __('messages.homeui.special_episodes') }}</h2>
+                    <p>{{ __('messages.homeui.specials_subtitle') }}</p>
                 </div>
-                <span class="kk-specials-heading__count">{{ $specialCount }} available</span>
+                <span class="kk-specials-heading__count">{{ $specialCount }} {{ __('messages.homeui.specials_available') }}</span>
             </div>
 
             @if($episodes->isEmpty())
                 <div class="kk-special-empty">
                     <i class="fa-solid fa-wand-magic-sparkles fa-2x"></i>
-                    <p>No special episodes found.</p>
+                    <p>{{ __('messages.homeui.no_specials') }}</p>
                 </div>
             @else
                 <div class="kk-special-grid">
                     @foreach ($episodes as $episode)
                         @php
                             $watchUrl = url('/watch/special/' . $episode->season->id . '/' . $episode->id);
-                            $image = asset('episodes/specials/' . $episode->episode . '.png');
+                            $image = optimizedAsset('episodes/specials/' . $episode->episode . '.png');
                         @endphp
                         <article class="kk-special-card">
                             <a href="{{ $watchUrl }}" class="kk-special-card__cover">
-                                <img src="{{ $image }}" alt="{{ getEpName($episode->videosource, $episode->season->seasonorj) }}" loading="lazy">
-                                <span class="kk-special-card__badge">Special</span>
+                                <img src="{{ $image }}" alt="{{ getEpName($episode->videosource, $episode->season->seasonorj) }}" loading="lazy" decoding="async" width="320" height="180">
+                                <span class="kk-special-card__badge">{{ __('messages.homeui.special_badge') }}</span>
                                 <span class="kk-special-card__play"><i class="fa-solid fa-play"></i></span>
                             </a>
                             <div class="kk-special-card__body">

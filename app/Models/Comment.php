@@ -4,9 +4,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Comment extends Model
 {
+    use SoftDeletes;
+
     public $timestamps = false;
 
     protected $table = 'comments';
@@ -61,5 +64,10 @@ class Comment extends Model
     public function episode()
     {
         return $this->belongsTo(Episode::class, 'episodeid');
+    }
+
+    public function moderationLogs()
+    {
+        return $this->hasMany(CommentModerationLog::class);
     }
 }

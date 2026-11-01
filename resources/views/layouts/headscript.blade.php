@@ -51,6 +51,7 @@ https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.js"></script>
     <link rel="stylesheet" href="{{ asset('css/main.css') }}">
     <link rel="stylesheet" href="{{ asset('css/theme-widgets.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/miraculous-identity.css') }}">
     <link rel="stylesheet" href="{{ asset('fa/css/all.css') }}" />
     <link rel="icon" type="image/png" href="{{ asset('img/fav.png') }}" sizes="32x32">
     <link rel="apple-touch-icon" href="{{ asset('img/fav.png') }}">

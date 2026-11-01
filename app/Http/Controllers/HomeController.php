@@ -136,8 +136,8 @@ class HomeController extends Controller
                     'description' => $item->description,
                     'releasedate' => $item->release_at,
                     'watch_url' => $item->link_url ?: '#schedule',
-                    'image' => $item->image_url ?: asset('img/fav.png'),
-                    'image_min' => $item->image_url ?: asset('img/fav.png'),
+                    'image' => $item->image_url ?: optimizedAsset('img/fav.png'),
+                    'image_min' => $item->image_url ?: optimizedAsset('img/fav.png'),
                     'season' => null,
                     'episode' => null,
                     'is_manual' => true,
@@ -208,14 +208,13 @@ class HomeController extends Controller
             : url("watch/{$episode->seasonid}/{$episode->id}/{$episode->episode}");
 
         if ($isSpecial) {
-            $episode->image = asset("episodes/specials/{$episode->episode}.png");
+            $episode->image = optimizedAsset("episodes/specials/{$episode->episode}.png");
             $episode->image_min = $episode->image;
         } elseif ($season) {
-            $base = asset("episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}");
-            $episode->image = "{$base}.png";
-            $episode->image_min = "{$base}-min.png";
+            $episode->image = optimizedAsset("episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}.png");
+            $episode->image_min = optimizedAsset("episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}-min.png");
         } else {
-            $episode->image = asset('img/fav.png');
+            $episode->image = optimizedAsset('img/fav.png');
             $episode->image_min = $episode->image;
         }
 

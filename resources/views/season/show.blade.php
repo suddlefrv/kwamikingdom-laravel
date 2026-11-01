@@ -236,7 +236,7 @@
             <section class="kk-season-hero">
                 <div class="kk-season-hero__backdrop" aria-hidden="true"></div>
                 <div class="kk-season-poster">
-                    <img src="{{ $seasonImage }}" alt="{{ $season->heading }}" loading="eager">
+                    <img src="{{ $seasonImage }}" alt="{{ $season->heading }}" loading="eager" fetchpriority="high" decoding="async" width="640" height="360">
                 </div>
                 <div class="kk-season-hero__content">
                     <span class="kk-season-eyebrow"><i class="fa-solid fa-circle"></i> Kwami Kingdom collection</span>
@@ -267,12 +267,12 @@
                     @foreach ($episodes as $episode)
                         @php
                             $watchUrl = url('/watch/' . $season->id . '/' . $episode->id . '/' . $episode->episode);
-                            $image = asset('episodes/' . $season->seasonorj . $episode->episode . '/' . $season->seasonorj . $episode->episode . '.png');
-                            $smallImage = asset('episodes/' . $season->seasonorj . $episode->episode . '/' . $season->seasonorj . $episode->episode . '-min.png');
+                            $image = optimizedAsset('episodes/' . $season->seasonorj . $episode->episode . '/' . $season->seasonorj . $episode->episode . '.png');
+                            $smallImage = optimizedAsset('episodes/' . $season->seasonorj . $episode->episode . '/' . $season->seasonorj . $episode->episode . '-min.png');
                         @endphp
                         <article class="kk-episode-card">
                             <a class="kk-episode-card__cover" href="{{ $watchUrl }}">
-                                <img src="{{ $smallImage }}" data-src="{{ $image }}" class="lazy" alt="{{ getEpName($episode->videosource, $season->seasonorj) }}" loading="lazy">
+                                <img src="{{ $smallImage }}" data-src="{{ $image }}" class="lazy" alt="{{ getEpName($episode->videosource, $season->seasonorj) }}" loading="lazy" decoding="async" width="320" height="180">
                                 <span class="kk-episode-card__number">E{{ $episode->episode }}</span>
                                 <span class="kk-episode-card__play"><i class="fa-solid fa-play"></i></span>
                             </a>

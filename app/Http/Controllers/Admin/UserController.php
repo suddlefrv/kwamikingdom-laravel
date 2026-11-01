@@ -63,7 +63,7 @@ class UserController extends Controller
         $validator = Validator::make($request->all(), [
             'username' => 'required|string|max:255',
             'email' => 'required|email|max:255',
-            'permission' => 'required|integer',
+            'permission' => 'required|integer|min:0|max:3',
             'password' => 'nullable|string|confirmed|min:6',
         ]);
 
