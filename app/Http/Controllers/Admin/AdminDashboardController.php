@@ -25,9 +25,9 @@ class AdminDashboardController extends Controller
             return view('admin.comment-dashboard', compact('user', 'comments'));
         }
 
-        $users = User::all();
-        $episodes = Episode::all();
-        $comments = Comment::all();
+        $userCount = User::query()->count();
+        $episodeCount = Episode::query()->count();
+        $commentCount = Comment::query()->count();
         $activeSince = now()->subMinutes(5);
         $activeVisitors = DB::table('active_visitors')
             ->where('last_seen_at', '>=', $activeSince)
@@ -36,6 +36,12 @@ class AdminDashboardController extends Controller
             ->orderByDesc('visitors')
             ->get();
 
-        return view('admin.dashboard', compact('user', 'users', 'episodes', 'comments', 'activeVisitors'));
+        return view('admin.dashboard', compact(
+            'user',
+            'userCount',
+            'episodeCount',
+            'commentCount',
+            'activeVisitors'
+        ));
     }
 }

@@ -7,6 +7,7 @@ use App\Models\HomepageScheduleItem;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
@@ -94,11 +95,13 @@ class HomeController extends Controller
             $this->hydrateMedia($ep, $season);
         }
 
-        $stats = [
-            'seasons' => DB::table('seasons')->where('isspecial', 'false')->where('maintenance', 0)->count(),
-            'episodes' => DB::table('episodes')->where('isspecial', 'false')->where('isclip', 'false')->where('visible', true)->count(),
-            'specials' => DB::table('episodes')->where('isspecial', 'true')->count(),
-        ];
+        $stats = Cache::remember('home.stats', now()->addMinutes(2), function () {
+            return [
+                'seasons' => DB::table('seasons')->where('isspecial', 'false')->where('maintenance', 0)->count(),
+                'episodes' => DB::table('episodes')->where('isspecial', 'false')->where('isclip', 'false')->where('visible', true)->count(),
+                'specials' => DB::table('episodes')->where('isspecial', 'true')->count(),
+            ];
+        });
 
         $today = Carbon::today();
         $scheduleSource = DB::table('episodes')

@@ -71,6 +71,15 @@ class AppServiceProvider extends ServiceProvider
             });
 
             $view->with('footerSeasons', $footerSeasons);
+
+            $view->with('activeVisitors', Cache::remember('view.active_visitors', now()->addSeconds(20), function () {
+                return DB::table('active_visitors')
+                    ->where('last_seen_at', '>=', now()->subMinutes(5))
+                    ->select('country_code', DB::raw('COUNT(*) as visitors'))
+                    ->groupBy('country_code')
+                    ->orderByDesc('visitors')
+                    ->get();
+            }));
         });
 
         $seasons = Cache::remember('view.seasons', now()->addMinutes(10), fn () => DB::table('seasons')->get());

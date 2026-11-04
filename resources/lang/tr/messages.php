@@ -257,6 +257,9 @@ return [
         'oldpw' => '<p style=\'color:red;\'>Güvenlik nedeniyle eski şifrenizi girin.</p>',
     ],
     'homeui' => [
+        'active_visitors' => 'aktif ziyaretçi',
+        'unknown_country' => 'Bilinmeyen ülke',
+        'no_active_visitors' => 'Şu anda aktif ziyaretçi yok.',
         'hero_title' => 'Yeni bölümler, <span>mor bir akışla</span> burada.',
         'hero_sub' => 'Yayın takvimini takip et, kaldığın yerden devam et ve en yeni mucize bölümlerini keşfet.',
         'watch_now' => 'Şimdi izle',

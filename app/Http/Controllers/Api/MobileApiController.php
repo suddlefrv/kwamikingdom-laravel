@@ -21,58 +21,74 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Cache;
 
 class MobileApiController extends Controller
 {
     public function seasons()
     {
         return response()->json([
-            'data' => Season::query()
+            'data' => Cache::remember('api.seasons', now()->addMinutes(5), fn () => Season::query()
                 ->where('maintenance', 0)
                 ->orderBy('seasonorj')
-                ->get(['id', 'heading', 'description', 'seasonorj', 'isspecial', 'thumb']),
+                ->get(['id', 'heading', 'description', 'seasonorj', 'isspecial', 'thumb'])),
         ]);
     }
 
     public function home()
     {
-        $latest = Episode::query()
-            ->where('visible', true)
-            ->where('isspecial', 'false')
-            ->where('isclip', 'false')
-            ->with('season:id,heading,seasonorj')
-            ->latest('id')
-            ->limit(6)
-            ->get()
-            ->map(fn (Episode $episode) => $this->episodePayload($episode));
+        return response()->json(Cache::remember('api.home', now()->addSeconds(30), function () {
+            $latest = Episode::query()
+                ->where('visible', true)
+                ->where('isspecial', 'false')
+                ->where('isclip', 'false')
+                ->with('season:id,heading,seasonorj')
+                ->latest('id')
+                ->limit(6)
+                ->get()
+                ->map(fn (Episode $episode) => $this->episodePayload($episode));
 
-        $specials = Episode::query()
-            ->where('visible', true)
-            ->where('isspecial', 'true')
-            ->where('isclip', 'false')
-            ->with('season:id,heading,seasonorj')
-            ->orderByRaw('CAST(episode AS UNSIGNED)')
-            ->limit(12)
-            ->get()
-            ->map(fn (Episode $episode) => $this->episodePayload($episode));
+            $specials = Episode::query()
+                ->where('visible', true)
+                ->where('isspecial', 'true')
+                ->where('isclip', 'false')
+                ->with('season:id,heading,seasonorj')
+                ->orderByRaw('CAST(episode AS UNSIGNED)')
+                ->limit(12)
+                ->get()
+                ->map(fn (Episode $episode) => $this->episodePayload($episode));
 
-        return response()->json([
-            'data' => [
-                'latest_episodes' => $latest,
-                'specials' => $specials,
-                'schedule' => $this->schedulePayload(),
-                'stats' => [
-                    'seasons' => Season::where('isspecial', 'false')->where('maintenance', 0)->count(),
-                    'episodes' => Episode::where('isspecial', 'false')->where('isclip', 'false')->where('visible', true)->count(),
-                    'specials' => Episode::where('isspecial', 'true')->where('visible', true)->count(),
+            return [
+                'data' => [
+                    'latest_episodes' => $latest,
+                    'specials' => $specials,
+                    'schedule' => $this->schedulePayload(),
+                    'stats' => [
+                        'seasons' => Season::where('isspecial', 'false')->where('maintenance', 0)->count(),
+                        'episodes' => Episode::where('isspecial', 'false')->where('isclip', 'false')->where('visible', true)->count(),
+                        'specials' => Episode::where('isspecial', 'true')->where('visible', true)->count(),
+                    ],
                 ],
-            ],
-        ]);
+            ];
+        }));
     }
 
     public function episodes(Request $request)
     {
         $query = Episode::query()
+            ->select([
+                'id',
+                'seasonid',
+                'episode',
+                'heading',
+                'sypnosis',
+                'releasedate',
+                'isspecial',
+                'isclip',
+                'visible',
+                'videosource',
+                'captions',
+            ])
             ->where('visible', true)
             ->where('isclip', 'false')
             ->with('season:id,heading,seasonorj');
@@ -100,6 +116,19 @@ class MobileApiController extends Controller
         abort_unless($season->maintenance == 0, 404);
 
         $season->load(['episodes' => fn ($query) => $query
+            ->select([
+                'id',
+                'seasonid',
+                'episode',
+                'heading',
+                'sypnosis',
+                'releasedate',
+                'isspecial',
+                'isclip',
+                'visible',
+                'videosource',
+                'captions',
+            ])
             ->where('visible', true)
             ->where('isclip', 'false')
             ->orderByRaw('CAST(episode AS UNSIGNED)')]);
@@ -118,16 +147,18 @@ class MobileApiController extends Controller
 
     public function specials()
     {
-        $specials = Episode::query()
-            ->where('visible', true)
-            ->where('isspecial', 'true')
-            ->where('isclip', 'false')
-            ->with('season:id,heading,seasonorj')
-            ->orderByRaw('CAST(episode AS UNSIGNED)')
-            ->get()
-            ->map(fn (Episode $episode) => $this->episodePayload($episode));
+        return response()->json(Cache::remember('api.specials', now()->addMinutes(2), function () {
+            $specials = Episode::query()
+                ->where('visible', true)
+                ->where('isspecial', 'true')
+                ->where('isclip', 'false')
+                ->with('season:id,heading,seasonorj')
+                ->orderByRaw('CAST(episode AS UNSIGNED)')
+                ->get()
+                ->map(fn (Episode $episode) => $this->episodePayload($episode));
 
-        return response()->json(['data' => $specials]);
+            return ['data' => $specials];
+        }));
     }
 
     public function stream(Request $request, Episode $episode)
@@ -173,7 +204,9 @@ class MobileApiController extends Controller
 
     public function schedule()
     {
-        return response()->json(['data' => $this->schedulePayload()]);
+        return response()->json(Cache::remember('api.schedule', now()->addSeconds(30), fn () => [
+            'data' => $this->schedulePayload(),
+        ]));
     }
 
     public function comments(Request $request, Episode $episode)
@@ -296,10 +329,10 @@ class MobileApiController extends Controller
 
     public function translations()
     {
-        $languages = collect(File::directories(resource_path('lang')))
+        $languages = Cache::remember('api.translations', now()->addHour(), fn () => collect(File::directories(resource_path('lang')))
             ->map(fn (string $directory) => basename($directory))
             ->sort()
-            ->values();
+            ->values());
 
         return response()->json([
             'source_locale' => 'en',
@@ -573,9 +606,12 @@ class MobileApiController extends Controller
     {
         $season = $episode->season;
         $isSpecial = $episode->isspecial === 'true';
-        $base = $season
-            ? asset("episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}")
-            : asset('img/fav.png');
+        $basePath = $season
+            ? "episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}.png"
+            : 'img/fav.png';
+        $smallPath = $season
+            ? "episodes/{$season->seasonorj}{$episode->episode}/{$season->seasonorj}{$episode->episode}-min.png"
+            : 'img/fav.png';
 
         return [
             'id' => $episode->id,
@@ -586,11 +622,11 @@ class MobileApiController extends Controller
             'description' => $episode->sypnosis,
             'release_at' => $episode->releasedate,
             'thumbnail' => $isSpecial
-                ? asset("episodes/specials/{$episode->episode}.png")
-                : $base . '.png',
+                ? optimizedAsset("episodes/specials/{$episode->episode}.png")
+                : optimizedAsset($basePath),
             'thumbnail_small' => $isSpecial
-                ? asset("episodes/specials/{$episode->episode}.png")
-                : $base . '-min.png',
+                ? optimizedAsset("episodes/specials/{$episode->episode}.png")
+                : optimizedAsset($smallPath),
             'is_special' => $isSpecial,
             'captions' => $episode->captions,
             'watch' => [

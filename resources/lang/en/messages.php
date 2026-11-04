@@ -255,6 +255,9 @@ return [
         'oldpw' => '<p style=\'color:red;\'>Please type your old password for security.</p>',
     ],
     'homeui' => [
+        'active_visitors' => 'active visitors',
+        'unknown_country' => 'Unknown country',
+        'no_active_visitors' => 'No active visitors right now.',
         'hero_title' => 'New episodes, in a <span>purple flow</span>.',
         'hero_sub' => 'Follow the release calendar, pick up where you left off, and explore the latest episodes.',
         'watch_now' => 'Watch now',

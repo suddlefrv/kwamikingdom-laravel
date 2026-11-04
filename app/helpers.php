@@ -148,6 +148,13 @@ if (!function_exists('forgetPublicContentCaches')) {
         Cache::forget('seo.sitemap');
         Cache::forget('view.footer_seasons');
         Cache::forget('view.seasons');
+        Cache::forget('home.stats');
+        Cache::forget('api.seasons');
+        Cache::forget('api.translations');
+        Cache::forget('api.home');
+        Cache::forget('api.specials');
+        Cache::forget('api.schedule');
+        Cache::forget('availability.page');
     }
 
     if (!function_exists('optimizedAsset')) {

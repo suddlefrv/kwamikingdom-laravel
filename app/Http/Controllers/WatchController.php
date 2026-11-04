@@ -10,17 +10,23 @@ class WatchController extends Controller
 {
     public function normal($seasonid, $episodeid)
     {
-        $season = DB::table('seasons')->where('id', $seasonid)->first();
+        $season = DB::table('seasons')
+            ->where('id', $seasonid)
+            ->first(['id', 'heading', 'seasonorj', 'maintenance']);
         $episode = DB::table('episodes')
             ->where('id', $episodeid)
             ->where('seasonid', $seasonid)
             ->where('isspecial', 'false')
             ->where('isclip', 'false')
             ->where('visible', true)
-            ->first();
+            ->first([
+                'id', 'seasonid', 'episode', 'videosource', 'sypnosis',
+                'episodelong', 'isspecial', 'isclip', 'visible',
+            ]);
 
         if (!$season || !$episode) return abort(404);
         $seasonEpisodes = DB::table('episodes')
+            ->select(['id', 'seasonid', 'episode', 'videosource', 'isspecial'])
             ->where('seasonid', $seasonid)
             ->where('isspecial', 'false')
             ->where('isclip', 'false')
@@ -66,13 +72,18 @@ class WatchController extends Controller
 
     public function source($seasonid, $episodeid)
     {
-        $season = DB::table('seasons')->where('id', $seasonid)->first();
+        $season = DB::table('seasons')
+            ->where('id', $seasonid)
+            ->first(['id', 'heading', 'seasonorj', 'maintenance']);
         $episode = DB::table('episodes')
             ->where('id', $episodeid)
             ->where('seasonid', $seasonid)
             ->where('isclip', 'false')
             ->where('visible', true)
-            ->first();
+            ->first([
+                'id', 'seasonid', 'episode', 'videosource', 'sypnosis',
+                'episodelong', 'isspecial', 'isclip', 'visible',
+            ]);
 
         if (!$season || !$episode || ($season->maintenance ?? 0) == 1) {
             abort(404);
@@ -103,16 +114,23 @@ class WatchController extends Controller
 
     public function special($seasonid, $episodeid)
     {
-        $season = DB::table('seasons')->where('id', $seasonid)->where('isspecial', 'true')->first();
+        $season = DB::table('seasons')
+            ->where('id', $seasonid)
+            ->where('isspecial', 'true')
+            ->first(['id', 'heading', 'seasonorj', 'maintenance', 'isspecial']);
         $episode = DB::table('episodes')
             ->where('id', $episodeid)
             ->where('seasonid', $seasonid)
             ->where('isspecial', 'true')
             ->where('isclip', 'false')
-            ->first();
+            ->first([
+                'id', 'seasonid', 'episode', 'videosource', 'sypnosis',
+                'episodelong', 'isspecial', 'isclip', 'visible',
+            ]);
 
         if (!$season || !$episode) return abort(404);
         $seasonEpisodes = DB::table('episodes')
+            ->select(['id', 'seasonid', 'episode', 'videosource', 'isspecial'])
             ->where('seasonid', $seasonid)
             ->where('isspecial', 'true')
             ->where('isclip', 'false')
