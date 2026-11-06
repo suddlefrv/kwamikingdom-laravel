@@ -38,11 +38,21 @@ class User extends Authenticatable
         'discord_id',
         'discord_username',
         'discord_avatar',
+        'experience_points',
+        'name_color',
+        'profile_frame',
+        'profile_title',
+        'profile_badge',
+        'profile_theme',
     ];
 
     protected $hidden = [
         'password',
         'remember_token',
+    ];
+
+    protected $casts = [
+        'experience_points' => 'integer',
     ];
 
     public $timestamps = true;

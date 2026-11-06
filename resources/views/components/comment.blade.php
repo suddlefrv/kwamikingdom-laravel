@@ -76,15 +76,28 @@
         @forelse($comments as $comment)
             <li class="comments__item {{ $comment->sabitli ? 'comment--featured' : '' }}" id="comment-{{$comment->id}}">
             <div class="comments__autor">
-                <img class="comments__avatar" src="@php echo getAvatar($comment->email); @endphp" loading="lazy" decoding="async" width="40" height="40" alt="{{ $comment->name ?: 'Kullanıcı' }} profil fotoğrafı">
 @php
-    $staff = $comment->getUserAttribute()?->permission > 2;
+    // Legacy comments may not have user_id; resolve those by their email.
+    $author = $comment->author ?: $comment->getUserAttribute();
+    $staff = $author?->permission > 2;
+    $experience = app(\App\Support\ExperienceService::class);
+    $nameColor = $author?->name_color;
+    $level = $author ? $experience->levelFor((int) $author->experience_points) : 1;
+    $profileFrame = $level >= \App\Support\ExperienceService::PROFILE_FRAME_LEVEL ? $author?->profile_frame : null;
+    $commentReward = $author ? $experience->commentRewardForUser($author) : $experience->commentReward($level);
+    if ($level < \App\Support\ExperienceService::NAME_COLOR_LEVEL) {
+        $nameColor = null;
+    }
 @endphp
+                <img class="comments__avatar {{ $profileFrame ? 'comments__avatar--' . $profileFrame : '' }}" src="@php echo getAvatar($comment->email); @endphp" loading="lazy" decoding="async" width="40" height="40" alt="{{ $comment->name ?: 'Kullanıcı' }} profil fotoğrafı">
                 <span class="comments__time">{{ $comment->created ? \Carbon\Carbon::parse($comment->created)->diffForHumans() : '' }}</span>
                 @if($comment->sabitli)
                     <span class="comment-featured-badge">Öne çıkarıldı</span>
                 @endif
-                <span class="comments__name">{{ $comment->getUserAttribute()?->username ?? $comment->name }}<p  class=" mt-2 col-1 sufbadge @php if($staff) { echo 'staff'; } @endphp" style="font-size: 12px; @php if($staff){  echo 'color: red;'; } @endphp">@php if($staff){ echo __('messages.words.staff');  } else { echo __('messages.words.user'); }@endphp</span>
+                <span class="comments__name" style="{{ $nameColor ? 'color: ' . e($nameColor) . ';' : '' }}">
+                    {{ $author?->username ?? $comment->name }}
+                    <span class="comment-level-badge sufbadge {{ $commentReward['class'] }} @if($staff) staff @endif" style="font-size: 12px; @if($staff) color: red; @endif">{{ $staff ? __('messages.words.staff') : $commentReward['label'] }} · Lv. {{ $level }}</span>
+                </span>
 
             </div>
 

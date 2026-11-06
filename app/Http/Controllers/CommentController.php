@@ -9,6 +9,7 @@ use App\Models\Comment;
 use App\Models\CommentLike;
 use App\Mail\PendingCommentNotification;
 use App\Support\CommentSpamGuard;
+use App\Support\ExperienceService;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
@@ -74,18 +75,34 @@ class CommentController extends Controller
         }
 
         $comment = Comment::findOrFail($commentId);
+        abort_unless($comment->status === 1, 404);
         $like = CommentLike::where('comment_id', $comment->id)
             ->where('user_id', Auth::id())
             ->first();
 
         if ($like) {
             $like->delete();
+            if ($comment->author && $comment->author->id !== Auth::id()) {
+                app(ExperienceService::class)->revoke(
+                    $comment->author,
+                    ExperienceService::COMMENT_LIKE_RECEIVED,
+                    $like->id
+                );
+            }
             $liked = false;
         } else {
-            CommentLike::query()->insert([
+            $like = CommentLike::query()->create([
                 'comment_id' => $comment->id,
                 'user_id' => Auth::id(),
             ]);
+            if ($comment->author && $comment->author->id !== Auth::id()) {
+                app(ExperienceService::class)->award(
+                    $comment->author,
+                    ExperienceService::COMMENT_LIKE_RECEIVED,
+                    $like->id,
+                    2
+                );
+            }
             $liked = true;
         }
 

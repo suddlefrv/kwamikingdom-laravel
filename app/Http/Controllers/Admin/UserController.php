@@ -8,6 +8,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
+use App\Support\ExperienceService;
+use App\Models\ExperienceEvent;
 
 class UserController extends Controller
 {
@@ -26,7 +28,16 @@ class UserController extends Controller
             ->orderBy('created', 'desc')
             ->get();
 
-        return view('admin.users.edit', compact('user', 'comments'));
+        return view('admin.users.edit', [
+            'user' => $user,
+            'comments' => $comments,
+            'experience' => app(ExperienceService::class)->progress($user),
+            'experienceEvents' => ExperienceEvent::query()
+                ->where('user_id', $user->id)
+                ->orderByDesc('created_at')
+                ->limit(50)
+                ->get(),
+        ]);
     }
 
     public function create()
@@ -65,6 +76,7 @@ class UserController extends Controller
             'email' => 'required|email|max:255',
             'permission' => 'required|integer|min:0|max:3',
             'password' => 'nullable|string|confirmed|min:6',
+            'experience_level' => 'required|integer|min:1|max:100',
         ]);
 
         if ($validator->fails()) {
@@ -74,6 +86,7 @@ class UserController extends Controller
         $user->username = $request->username;
         $user->email = $request->email;
         $user->permission = $request->permission;
+        app(ExperienceService::class)->setLevel($user, (int) $request->experience_level);
 
         if ($request->filled('password')) {
             $user->password = bcrypt($request->password);

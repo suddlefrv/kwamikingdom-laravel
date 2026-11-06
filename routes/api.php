@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\MobileApiController;
 use App\Http\Middleware\ApiTokenAuth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CommunityController;
 
 Route::middleware('throttle:api')->group(function () {
     Route::get('/seasons', [MobileApiController::class, 'seasons']);
@@ -17,12 +18,14 @@ Route::middleware('throttle:api')->group(function () {
     Route::get('/translations', [MobileApiController::class, 'translations']);
     Route::get('/legal/{page}', [MobileApiController::class, 'legal']);
     Route::get('/credits', [MobileApiController::class, 'credits']);
+    Route::get('/leaderboard', [CommunityController::class, 'leaderboardApi']);
     Route::post('/auth/login', [MobileApiController::class, 'login']);
     Route::post('/auth/register', [MobileApiController::class, 'register']);
 });
 
 Route::middleware([ApiTokenAuth::class, 'throttle:api'])->group(function () {
     Route::get('/me', [MobileApiController::class, 'me']);
+    Route::get('/me/achievements', [CommunityController::class, 'achievementsApi']);
     Route::patch('/me/profile', [MobileApiController::class, 'updateProfile']);
     Route::get('/me/security', [MobileApiController::class, 'security']);
     Route::post('/me/security/password', [MobileApiController::class, 'changePassword']);

@@ -9,7 +9,7 @@
 @endphp
 @extends('layouts.app') {{-- Eğer bir layout varsa --}}
 @section('content')
-    <div class="catalog catalog--page">
+    <div class="catalog catalog--page {{ $experience['theme_unlocked'] ? 'profile--theme-unlocked profile-theme-' . ($user->profile_theme ?: 'nebula') : '' }}">
         <div class="container">
             <div class="row">
                 <div class="col-12">
@@ -34,6 +34,11 @@
                             <li class="nav-item">
                                 <a class="nav-link" data-toggle="tab" href="#tab-security" role="tab" aria-controls="tab-security" aria-selected="false">
                                     {{ __('account.profile.security') }}
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#tab-rewards" role="tab" aria-controls="tab-rewards" aria-selected="false">
+                                    {{ __('account.profile.rewards') }}
                                 </a>
                             </li>
                             @if(Auth::user()->permission > 0)
@@ -65,7 +70,7 @@
                             </div>
                             <div class="profile-hero-badge">
                                 <span class="profile-hero-badge__dot"></span>
-                                <span>{{ getBadge($user->id) }}</span>
+                                <span>{{ getBadge($user->id) }}{{ $experience['vip_unlocked'] ? ' · VIP' : '' }}</span>
                             </div>
                         </div>
 
@@ -313,6 +318,146 @@
                         </div>
                     </div>
                 </div>
+                <div class="tab-pane fade" id="tab-rewards" role="tabpanel">
+                    <div class="profile-rewards-layout">
+                        <section class="profile-rewards-hero">
+                            <span class="profile-kicker">{{ __('account.profile.rewards_kicker') }}</span>
+                            <h2>{{ __('account.profile.level_title', ['level' => $experience['level']]) }}</h2>
+                            <p>{{ __('account.profile.level_description') }}</p>
+                            <div class="profile-level-progress">
+                                <div class="profile-level-progress__bar"><span style="width: {{ $experience['percent'] }}%"></span></div>
+                                <div class="profile-level-progress__meta">
+                                    <span>{{ $experience['experience'] }} XP</span>
+                                    <span>{{ $experience['current'] }} / {{ $experience['needed'] }} XP</span>
+                                </div>
+                            </div>
+                            <div class="profile-checkin-bar">
+                                <div>
+                                    <strong>{{ $experience['daily_streak'] }} günlük seri</strong>
+                                    <span>Her gün giriş yaparak bonus XP kazan.</span>
+                                </div>
+                                <form method="POST" action="{{ route('community.checkin') }}">
+                                    @csrf
+                                    <button type="submit" class="btn btn-special">Bugün giriş yap</button>
+                                </form>
+                            </div>
+                        </section>
+                        @if($achievements->isNotEmpty())
+                            <section class="profile-achievements-panel">
+                                <div class="profile-panel__header">
+                                    <div><span class="profile-kicker">ACHIEVEMENTS</span><h3>Başarımların</h3></div>
+                                    <a href="{{ route('community.achievements') }}">Tümünü gör <i class="fa-solid fa-arrow-right"></i></a>
+                                </div>
+                                <div class="profile-achievement-list">
+                                    @foreach($achievements->take(4) as $userAchievement)
+                                        <article>
+                                            <i class="fa-solid {{ $userAchievement->achievement->icon }}"></i>
+                                            <div><strong>{{ $userAchievement->achievement->title }}</strong><span>{{ $userAchievement->achievement->description }}</span></div>
+                                        </article>
+                                    @endforeach
+                                </div>
+                            </section>
+                        @endif
+                        @if($notifications->isNotEmpty())
+                            <section class="profile-achievements-panel">
+                                <div class="profile-panel__header">
+                                    <div><span class="profile-kicker">NOTIFICATIONS</span><h3>Son bildirimler</h3></div>
+                                </div>
+                                <div class="profile-notification-list">
+                                    @foreach($notifications as $notification)
+                                        <article>
+                                            <i class="fa-solid fa-bell"></i>
+                                            <div><strong>{{ $notification->data['title'] ?? 'Yeni bildirim' }}</strong><span>{{ $notification->data['achievement'] ?? '' }} · {{ $notification->created_at->diffForHumans() }}</span></div>
+                                        </article>
+                                    @endforeach
+                                </div>
+                            </section>
+                        @endif
+                        <div class="profile-reward-list">
+                            @foreach($experience['rewards'] as $reward)
+                                <article class="profile-reward-card {{ $reward['unlocked'] ? 'is-unlocked' : '' }}">
+                                    <i class="fa-solid {{ $reward['icon'] }}" aria-hidden="true"></i>
+                                    <div>
+                                        <strong>{{ $reward['title'] }}</strong>
+                                        <p>{{ $reward['description'] }}</p>
+                                    </div>
+                                    <span>{{ $reward['unlocked'] ? '✓ Açık' : 'Lv. ' . $reward['level'] }}</span>
+                                </article>
+                            @endforeach
+                        </div>
+                        @if($experience['level'] >= 3)
+                            <form method="POST" action="{{ route('profile.rewards.update') }}" class="profile-reward-color-form">
+                                @csrf @method('PATCH')
+                                @if($experience['color_unlocked'])
+                                    <label for="name_color">{{ __('account.profile.choose_name_color') }}</label>
+                                    <div class="profile-color-options">
+                                        @foreach($nameColors as $color)
+                                            <label class="profile-color-option" style="--reward-color: {{ $color }}">
+                                                <input type="radio" name="name_color" value="{{ $color }}" @checked(strtolower((string) $user->name_color) === strtolower($color))>
+                                                <span aria-label="{{ $color }}"></span>
+                                            </label>
+                                        @endforeach
+                                        <label class="profile-color-option profile-color-option--reset">
+                                            <input type="radio" name="name_color" value="" @checked(!$user->name_color)>
+                                            <span>×</span>
+                                        </label>
+                                    </div>
+                                    @error('name_color')<small class="text-danger">{{ $message }}</small>@enderror
+                                @endif
+                                @if($experience['frame_unlocked'])
+                                    <label class="profile-reward-form-label" for="profile_frame">Profil çerçevesi</label>
+                                    <div class="profile-frame-options">
+                                        @foreach($profileFrames as $frame)
+                                            <label class="profile-frame-option profile-frame-option--{{ $frame }}">
+                                                <input type="radio" name="profile_frame" value="{{ $frame }}" @checked($user->profile_frame === $frame)>
+                                                <span>{{ ucfirst($frame) }}</span>
+                                            </label>
+                                        @endforeach
+                                        <label class="profile-frame-option profile-frame-option--reset">
+                                            <input type="radio" name="profile_frame" value="" @checked(!$user->profile_frame)>
+                                            <span>Yok</span>
+                                        </label>
+                                    </div>
+                                @endif
+                                @error('profile_frame')<small class="text-danger">{{ $message }}</small>@enderror
+                                <div class="profile-reward-choice">
+                                    <label for="profile_title">Yorum unvanı</label>
+                                    <select id="profile_title" name="profile_title">
+                                        <option value="">Otomatik seviye unvanı</option>
+                                        @foreach($profileTitles as $key => $title)
+                                            @if($experience['level'] >= $title['level'])
+                                                <option value="{{ $key }}" @selected($user->profile_title === $key)>{{ $title['label'] }}</option>
+                                            @endif
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="profile-reward-choice">
+                                    <label for="profile_badge">Yorum rozeti</label>
+                                    <select id="profile_badge" name="profile_badge">
+                                        <option value="">Otomatik seviye rozeti</option>
+                                        @foreach($profileBadges as $key => $badge)
+                                            @if($experience['level'] >= $badge['level'])
+                                                <option value="{{ $key }}" @selected($user->profile_badge === $key)>{{ $badge['label'] }}</option>
+                                            @endif
+                                        @endforeach
+                                    </select>
+                                </div>
+                                @if($experience['theme_unlocked'])
+                                    <div class="profile-reward-choice">
+                                        <label for="profile_theme">Profil teması</label>
+                                        <select id="profile_theme" name="profile_theme">
+                                            <option value="">Nebula teması</option>
+                                            @foreach($profileThemes as $key => $theme)
+                                                <option value="{{ $key }}" @selected($user->profile_theme === $key)>{{ $theme['label'] }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                @endif
+                                <button class="btn btn-special" type="submit">{{ __('messages.settings.save') }}</button>
+                            </form>
+                        @endif
+                    </div>
+                </div>
                 <div class="tab-pane fade" id="tab-security" role="tabpanel">
                     <div class="profile-security-layout">
                         <section class="profile-security-intro">
@@ -428,8 +573,11 @@
         </div>
         <script>
             $(function () {
-                if (new URLSearchParams(window.location.search).get('tab') === 'security') {
+                var activeTab = new URLSearchParams(window.location.search).get('tab');
+                if (activeTab === 'security') {
                     $('a[href="#tab-security"]').tab('show');
+                } else if (activeTab === 'rewards') {
+                    $('a[href="#tab-rewards"]').tab('show');
                 }
             });
 

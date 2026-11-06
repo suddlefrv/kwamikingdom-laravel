@@ -970,7 +970,7 @@
                             'comments' => \App\Models\Comment::where('episodeid', $episode->id)
                                 ->where('status', 1)
                                 ->withCount('likes')
-                                ->with(['likes' => function ($query) {
+                                ->with(['author:id,username,email,permission,experience_points,name_color,profile_frame,profile_title,profile_badge,profile_theme', 'likes' => function ($query) {
                                     $query->when(auth()->check(), fn ($likeQuery) => $likeQuery->where('user_id', auth()->id()));
                                 }])
                                 ->orderByDesc('sabitli')

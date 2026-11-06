@@ -4469,12 +4469,26 @@ img:fullscreen {
   width: 40px;
   border-radius: 10px;
 }
+.comments__avatar--aurora {
+  box-shadow: 0 0 0 3px #67e8f9, 0 0 14px rgba(103, 232, 249, .65);
+}
+.comments__avatar--royal {
+  box-shadow: 0 0 0 3px #a78bfa, 0 0 14px rgba(167, 139, 250, .65);
+}
+.comments__avatar--neon {
+  box-shadow: 0 0 0 3px #fb7185, 0 0 14px rgba(251, 113, 133, .65);
+}
 .comments__name {
   display: block;
   font-size: 16px;
   color: #fff;
   line-height: 20px;
   font-weight: 500;
+}
+.comment-level-badge {
+  display: inline-block;
+  margin-left: 6px;
+  vertical-align: middle;
 }
 .comments__time {
   display: block;

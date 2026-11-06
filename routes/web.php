@@ -20,6 +20,7 @@ use App\Http\Controllers\TranslationController;
 use App\Http\Controllers\AvailabilityController;
 use App\Http\Controllers\ShortController;
 use App\Http\Controllers\SeoController;
+use App\Http\Controllers\CommunityController;
 
 
 Route::get('/lang/{locale}', function ($locale) {
@@ -48,6 +49,7 @@ Route::get('/season/{id}', [SeasonController::class, 'show'])->name('season.show
 Route::get('/credits', [CreditsController::class, 'index'])->name('credits.show');
 Route::get('/translation', [TranslationController::class, 'index'])->name('translation.index');
 Route::get('/availability', [AvailabilityController::class, 'index'])->name('availability.index');
+Route::get('/leaderboard', [CommunityController::class, 'leaderboard'])->name('community.leaderboard');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('/clips', [ShortController::class, 'index'])->name('shorts.index');
@@ -144,8 +146,11 @@ Route::post('/admin/ajax/deleteComment', [\App\Http\Controllers\Admin\CommentCon
     ->name('admin.ajax.deleteComment');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/achievements', [CommunityController::class, 'achievements'])->name('community.achievements');
+    Route::post('/account/check-in', [CommunityController::class, 'checkIn'])->name('community.checkin');
     Route::get('/account', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/account', [ProfileController::class, 'update'])->name('profile.update');
+    Route::patch('/account/rewards', [ProfileController::class, 'updateRewards'])->name('profile.rewards.update');
     Route::delete('/account', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::get('/account/logout', [ProfileController::class, 'logout'])->name('profile.logout');
 

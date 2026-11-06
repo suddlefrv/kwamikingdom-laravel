@@ -7,6 +7,7 @@ use App\Models\Comment;
 use App\Models\CommentModerationLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use App\Support\ExperienceService;
 
 class CommentController extends Controller
 {
@@ -16,6 +17,13 @@ class CommentController extends Controller
         $comment = Comment::find($id);
         if ($comment) {
             $comment->delete();
+            if ($comment->author) {
+                app(ExperienceService::class)->revoke(
+                    $comment->author,
+                    ExperienceService::COMMENT_APPROVED,
+                    $comment->id
+                );
+            }
             $this->log($comment->id, 'deleted', [
                 'content' => $comment->content,
                 'status' => $comment->status,
@@ -83,6 +91,14 @@ class CommentController extends Controller
     {
         $comment = Comment::onlyTrashed()->findOrFail($id);
         $comment->restore();
+        if ($comment->status === 1 && $comment->author) {
+            app(ExperienceService::class)->award(
+                $comment->author,
+                ExperienceService::COMMENT_APPROVED,
+                $comment->id,
+                10
+            );
+        }
 
         $this->log($comment->id, 'restored');
 
@@ -119,6 +135,15 @@ class CommentController extends Controller
             'status' => (int) $validated['status'],
             'sabitli' => $request->boolean('sabitli'),
         ]);
+
+        if ($comment->author && (int) $changes['status'][0] !== (int) $changes['status'][1]) {
+            $experience = app(ExperienceService::class);
+            if ((int) $changes['status'][1] === 1) {
+                $experience->award($comment->author, ExperienceService::COMMENT_APPROVED, $comment->id, 10);
+            } else {
+                $experience->revoke($comment->author, ExperienceService::COMMENT_APPROVED, $comment->id);
+            }
+        }
 
         $this->log($comment->id, 'updated', array_filter($changes, static fn (array $change): bool => $change[0] !== $change[1]));
 

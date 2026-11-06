@@ -85,6 +85,53 @@
         .heading h2{
             font-size: 25px;
         }
+        .admin-level-control {
+            padding: 16px;
+            border: 1px solid rgba(168, 85, 247, .2);
+            border-radius: 14px;
+            background: rgba(168, 85, 247, .06);
+        }
+        .admin-level-control__input {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .admin-level-control__input .form__input {
+            width: 110px;
+            margin: 0;
+            text-align: center;
+        }
+        .admin-level-control__unit,
+        .admin-level-control__xp {
+            color: rgba(255, 255, 255, .7);
+            font-size: 12px;
+        }
+        .admin-level-control__xp {
+            display: block;
+            margin-top: 9px;
+            color: #c4b5fd;
+        }
+        .admin-level-presets {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 12px;
+        }
+        .admin-level-preset {
+            padding: 5px 9px;
+            border: 1px solid rgba(255, 255, 255, .15);
+            border-radius: 999px;
+            background: rgba(255, 255, 255, .05);
+            color: rgba(255, 255, 255, .78);
+            cursor: pointer;
+            font-size: 11px;
+        }
+        .admin-level-preset:hover,
+        .admin-level-preset.is-active {
+            border-color: #c084fc;
+            background: rgba(192, 132, 252, .16);
+            color: #fff;
+        }
     </style>
     <main class="main">
         <div class="container-fluid">
@@ -148,6 +195,27 @@
                                             </select>
                                         </div>
                                     </div>
+                                    <div class="col-6">
+                                        <div class="form__group">
+                                            <label for="experience_level">Seviye yükselt</label>
+                                            @php
+                                                $selectedExperienceLevel = (int) old('experience_level', $experience['level']);
+                                            @endphp
+                                            <div class="admin-level-control">
+                                                <div class="admin-level-control__input">
+                                                    <input type="number" name="experience_level" id="experience_level" class="form__input" min="1" max="100" step="1" value="{{ $selectedExperienceLevel }}" required>
+                                                    <span class="admin-level-control__unit">/ 100 seviye</span>
+                                                </div>
+                                                <small id="experience-level-xp" class="admin-level-control__xp"></small>
+                                                <div class="admin-level-presets" aria-label="Hızlı seviye seçimi">
+                                                    @foreach([1, 5, 7, 10, 15, 20, 30, 40, 50, 75, 100] as $presetLevel)
+                                                        <button type="button" class="admin-level-preset" data-level="{{ $presetLevel }}">Lv. {{ $presetLevel }}</button>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                            <small class="text-muted">Mevcut: {{ $user->experience_points }} XP · {{ $experience['percent'] }}% ilerleme</small>
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <!-- Şifre -->
@@ -173,6 +241,28 @@
                             </div>
                         </div>
                     </form>
+                </div>
+
+                <div class="col-12 mt-4">
+                    <div class="commentsite">
+                        <div class="heading text-center"><h2>XP Geçmişi</h2></div>
+                        <div class="table-responsive mt-3">
+                            <table class="main__table">
+                                <thead><tr><th>İşlem</th><th>XP</th><th>Tarih</th></tr></thead>
+                                <tbody>
+                                @forelse($experienceEvents as $event)
+                                    <tr>
+                                        <td><div class="main__table-text">{{ $event->event_type }}</div></td>
+                                        <td><div class="main__table-text">{{ $event->points > 0 ? '+' : '' }}{{ $event->points }} XP</div></td>
+                                        <td><div class="main__table-text">{{ optional($event->created_at)->diffForHumans() }}</div></td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3"><div class="main__table-text">Henüz XP hareketi yok.</div></td></tr>
+                                @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- Yorumlar -->
@@ -232,4 +322,29 @@
             </div>
         </div>
     </main>
+    <script>
+        $(function () {
+            const levelInput = $('#experience_level');
+            const xpOutput = $('#experience-level-xp');
+            const presets = $('.admin-level-preset');
+
+            function pointsForLevel(level) {
+                return Math.max(0, (level - 1) * level * 50);
+            }
+
+            function syncLevelPreview() {
+                const level = Math.min(100, Math.max(1, parseInt(levelInput.val(), 10) || 1));
+                levelInput.val(level);
+                xpOutput.text('Bu seviye için toplam XP: ' + pointsForLevel(level).toLocaleString('tr-TR') + ' XP');
+                presets.removeClass('is-active');
+                presets.filter('[data-level="' + level + '"]').addClass('is-active');
+            }
+
+            levelInput.on('input change', syncLevelPreview);
+            presets.on('click', function () {
+                levelInput.val($(this).data('level')).trigger('change');
+            });
+            syncLevelPreview();
+        });
+    </script>
 @endsection

@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Models\WatchedEpisode;
 use App\Mail\PendingCommentNotification;
 use App\Support\CommentSpamGuard;
+use App\Support\ExperienceService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -216,7 +217,7 @@ class MobileApiController extends Controller
         $query = Comment::query()
             ->where('episodeid', $episode->id)
             ->where('status', 1)
-            ->with(['author:id,username,email,permission'])
+            ->with(['author:id,username,email,permission,experience_points,name_color,profile_frame,profile_title,profile_badge,profile_theme'])
             ->withCount(['likes', 'replies'])
             ->orderByDesc('sabitli')
             ->orderByDesc('created');
@@ -255,7 +256,7 @@ class MobileApiController extends Controller
 
         $this->notifyAdmins($comment);
 
-        $comment->load('author:id,username,email,permission')->loadCount(['likes', 'replies']);
+        $comment->load('author:id,username,email,permission,experience_points,name_color,profile_frame,profile_title,profile_badge,profile_theme')->loadCount(['likes', 'replies']);
 
         return response()->json([
             'message' => 'Comment submitted and is awaiting moderation.',
@@ -274,12 +275,27 @@ class MobileApiController extends Controller
 
         if ($like) {
             $like->delete();
+            if ($comment->author && $comment->author->id !== $request->user()->id) {
+                app(ExperienceService::class)->revoke(
+                    $comment->author,
+                    ExperienceService::COMMENT_LIKE_RECEIVED,
+                    $like->id
+                );
+            }
             $liked = false;
         } else {
-            CommentLike::create([
+            $like = CommentLike::create([
                 'comment_id' => $comment->id,
                 'user_id' => $request->user()->id,
             ]);
+            if ($comment->author && $comment->author->id !== $request->user()->id) {
+                app(ExperienceService::class)->award(
+                    $comment->author,
+                    ExperienceService::COMMENT_LIKE_RECEIVED,
+                    $like->id,
+                    2
+                );
+            }
             $liked = true;
         }
 
@@ -298,7 +314,7 @@ class MobileApiController extends Controller
 
         $replies = Reply::query()
             ->where('commentid', $comment->id)
-            ->with('user:id,username,email,permission')
+            ->with('user:id,username,email,permission,experience_points,name_color,profile_frame,profile_title,profile_badge,profile_theme')
             ->orderBy('date')
             ->paginate(min(max($request->integer('per_page', 30), 1), 50))
             ->through(fn (Reply $reply) => $this->replyPayload($reply));
@@ -717,7 +733,8 @@ class MobileApiController extends Controller
 
     private function commentPayload(Comment $comment): array
     {
-        $author = $comment->author;
+        // Legacy comments may not have user_id; resolve those by their email.
+        $author = $comment->author ?: $comment->getUserAttribute();
         $liked = $comment->relationLoaded('likes') && $comment->likes->isNotEmpty();
 
         return [
@@ -735,11 +752,20 @@ class MobileApiController extends Controller
                 'username' => $author->username,
                 'avatar' => getAvatar($author->email),
                 'is_staff' => $author->permission > 1,
+                'level' => app(ExperienceService::class)->levelFor((int) $author->experience_points),
+                'name_color' => $author->name_color,
+                'profile_frame' => $author->profile_frame,
+                'profile_title' => $author->profile_title,
+                'profile_badge' => $author->profile_badge,
+                'profile_theme' => $author->profile_theme,
+                'reward_badge' => app(ExperienceService::class)->commentRewardForUser($author),
             ] : [
                 'id' => $comment->user_id,
                 'username' => $comment->name ?: 'User',
                 'avatar' => getAvatar($comment->email),
                 'is_staff' => false,
+                'level' => 1,
+                'name_color' => null,
             ],
         ];
     }
@@ -771,6 +797,15 @@ class MobileApiController extends Controller
             'email' => $user->email,
             'language' => $user->lang,
             'avatar' => getAvatar($user->email),
+            'experience_points' => (int) $user->experience_points,
+            'level' => app(ExperienceService::class)->levelFor((int) $user->experience_points),
+            'name_color' => $user->name_color,
+            'profile_frame' => $user->profile_frame,
+            'profile_title' => $user->profile_title,
+            'profile_badge' => $user->profile_badge,
+            'profile_theme' => $user->profile_theme,
+            'name_color_unlocked' => app(ExperienceService::class)->levelFor((int) $user->experience_points) >= ExperienceService::NAME_COLOR_LEVEL,
+            'rewards' => app(ExperienceService::class)->progress($user)['rewards'],
             'discord_connected' => (bool) $user->discord_id,
             'two_factor_enabled' => (bool) $user->two_factor_enabled_at,
         ];
