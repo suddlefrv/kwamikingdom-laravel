@@ -306,6 +306,8 @@ n.parentNode.insertBefore(s, n);
 
     <div id="app">
         <!-- Header Başlangıç -->
+        @include('layouts.site-header')
+        @if(false)
         <header class="header">
             <div class="container">
                 <div class="row">
@@ -400,6 +402,7 @@ n.parentNode.insertBefore(s, n);
 
         </header>
         <!-- Header Bitiş -->
+        @endif
         <!-- Ana Content -->
 
 
@@ -409,6 +412,8 @@ n.parentNode.insertBefore(s, n);
         <!-- Ana Content Bitiş -->
 
 
+        @include('layouts.site-footer')
+        @if(false)
         <footer class="footer">
             <div class="container">
                 <div class="row">
@@ -515,6 +520,7 @@ n.parentNode.insertBefore(s, n);
                 </div>
             </div>
         </footer>
+        @endif
 
 
     </div>
